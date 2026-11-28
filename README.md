@@ -76,3 +76,11 @@ Each XES event's `concept:name` and `role` attributes must match the DCR model's
 `description` and `role` attributes.
 
 Run tests with `cd source/conformance-service && npm test` and `cd source/flink-app && ./gradlew test`.
+
+## 7. Trace collection & per-vacancy XES log building
+
+Hiring trace events can be sent to `POST /api/traces/events` (`{vacancyId, eventName, role, timestamp, terminal}`),
+grouped per `vacancyId` in embedded Flink (`VacancyTraceCollector`), written as an `.xes` file
+when `terminal: true` arrives (`XesLogBuilder`), and checked automatically via `ConformanceCheckSink`
+(configurable via `XES_OUTPUT_DIR`, `AUTO_CONFORMANCE_CHECK`, and `DCR_MODEL_PATH`).
+Inspect traces via `GET /api/traces` and download logs via `GET /api/traces/{vacancyId}/xes`.

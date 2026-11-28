@@ -1,33 +1,42 @@
 package dk.dtu.applications;
 
-import dk.dtu.applications.dcr.ScaleUpRequestedSink;
-import dk.dtu.applications.dcr.DistributionSink;
 import dk.dtu.applications.config.Settings;
+import dk.dtu.applications.dcr.DistributionSink;
+import dk.dtu.applications.dcr.ScaleUpRequestedSink;
 import dk.dtu.applications.flink.ApplicationSource;
 import dk.dtu.applications.flink.AssignmentWorkload;
+import dk.dtu.applications.flink.ConformanceCheckSink;
 import dk.dtu.applications.flink.DuplicateApplications;
+import dk.dtu.applications.flink.QueueViewDelay;
+import dk.dtu.applications.flink.RollingHour;
+import dk.dtu.applications.flink.VacancyTraceCollector;
 import dk.dtu.applications.model.Application;
+import dk.dtu.applications.model.ApplicationReceived;
 import dk.dtu.applications.model.Distribution;
 import dk.dtu.applications.model.EventType;
+import dk.dtu.applications.model.HiringTraceEvent;
 import dk.dtu.applications.model.PendingApplicationsViewed;
-import dk.dtu.applications.flink.QueueViewDelay;
-import org.apache.flink.api.connector.sink2.Sink;
-import dk.dtu.applications.model.ApplicationReceived;
-import dk.dtu.applications.flink.RollingHour;
-
-import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.api.connector.sink2.Sink;
 import org.apache.flink.configuration.CheckpointingOptions;
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.configuration.CoreOptions;
 import org.apache.flink.configuration.ExternalizedCheckpointRetention;
 import org.apache.flink.configuration.RestartStrategyOptions;
-import java.time.Duration;
+import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+
 import java.nio.file.Path;
+import java.time.Duration;
 
 public class ApplicationJob {
     public static StreamExecutionEnvironment create(String inboxId, Sink<ApplicationReceived> applicationSink,
             ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink) {
+        return create(inboxId, null, applicationSink, scaleUpSink, distributionSink);
+    }
+
+    public static StreamExecutionEnvironment create(String inboxId, String runtimeId,
+            Sink<ApplicationReceived> applicationSink, ScaleUpRequestedSink scaleUpSink,
+            DistributionSink distributionSink) {
         Configuration config = new Configuration();
         config.set(CoreOptions.DEFAULT_PARALLELISM, 1);
         config.set(CoreOptions.CLASSLOADER_RESOLVE_ORDER, "parent-first");
@@ -65,7 +74,16 @@ public class ApplicationJob {
             .keyBy(view -> view.simulationId)
             .process(new QueueViewDelay()).name("Log queue view delay").uid("queue-view-delay");
 
+        String xesDir = Settings.value("XES_OUTPUT_DIR", Path.of("data/xes").toAbsolutePath().toString());
+        execution.fromSource(new ApplicationSource<>(inboxId, EventType.HIRING_TRACE_EVENT, HiringTraceEvent.class),
+                WatermarkStrategy.noWatermarks(), "Hiring trace event inbox")
+            .uid("hiring-traces-source")
+            .keyBy(event -> event.vacancyId)
+            .process(new VacancyTraceCollector(runtimeId, xesDir))
+            .name("Collect per-vacancy XES trace").uid("vacancy-trace-collector")
+            .sinkTo(new ConformanceCheckSink(runtimeId))
+            .name("Process Doctor DCR conformance check").uid("process-doctor-conformance");
+
         return execution;
     }
-
 }
