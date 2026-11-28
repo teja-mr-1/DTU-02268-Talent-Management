@@ -117,11 +117,8 @@ function sendJson(res: http.ServerResponse, status: number, payload: unknown): v
   res.end(body);
 }
 
-if (require.main === module) {
-  const port = Number(process.env.PORT || 8091);
-  const host = process.env.HOST || "0.0.0.0";
-
-  const server = http.createServer(async (req, res) => {
+export function createServer(): http.Server {
+  return http.createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       return sendJson(res, 200, { status: "ok", engine: "dcr-engine" });
     }
@@ -136,7 +133,13 @@ if (require.main === module) {
     }
     return sendJson(res, 404, { error: "Not found" });
   });
+}
 
+if (require.main === module) {
+  const port = Number(process.env.PORT || 8091);
+  const host = process.env.HOST || "0.0.0.0";
+
+  const server = createServer();
   server.listen(port, host, () => {
     console.log(`DCR conformance service (dcr-engine) listening on http://${host}:${port}`);
   });

@@ -6,6 +6,7 @@
   "scripts": {
     "prebuild": "node fetch-dcr-engine.mjs",
     "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
     "start": "node dist/server.js"
   },
   "dependencies": {

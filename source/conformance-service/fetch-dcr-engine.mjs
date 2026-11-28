@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const COMMIT = "e244dacc35446986e8c4bc43080e349f7bad133d";
 const BASE_URL = `https://raw.githubusercontent.com/hugoalopez-dtu/dcr-js/${COMMIT}`;
-const OUT_DIR = path.join(__dirname_or_cwd(), "src", "dcr-engine");
+const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "src", "dcr-engine");
 
 const FILES = [
   ["LICENSE", "LICENSE"],
@@ -14,10 +15,6 @@ const FILES = [
   ["dcr-engine/src/conformance.ts", "conformance.ts"],
   ["dcr-engine/src/eventLogs.ts", "eventLogs.ts"],
 ];
-
-function __dirname_or_cwd() {
-  return path.dirname(new URL(import.meta.url).pathname);
-}
 
 async function main() {
   if (FILES.every(([, dest]) => fs.existsSync(path.join(OUT_DIR, dest)))) {

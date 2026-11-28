@@ -24,8 +24,6 @@ services:
     depends_on:
       deploy-processes:
         condition: service_completed_successfully
-      conformance:
-        condition: service_healthy
     stop_grace_period: 40s
 
   conformance:

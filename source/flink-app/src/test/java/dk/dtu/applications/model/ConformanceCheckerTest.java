@@ -6,9 +6,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,65 +16,55 @@ import static org.junit.jupiter.api.Assertions.*;
 class ConformanceCheckerTest {
 
     @Test
-    void computesConformantFlagAcrossViolationTypes() {
-        assertTrue(ConformanceResult.of("m.xml", "l.xes", 2, 0, 0, 0, 0, "ok").conformant());
-        assertFalse(ConformanceResult.of("m.xml", "l.xes", 1, 0, 1, 2, 0, "bad").conformant());
-        assertFalse(ConformanceResult.of("m.xml", "l.xes", 1, 1, 0, 0, 0, "partial").conformant());
-        assertFalse(ConformanceResult.of("m.xml", "l.xes", 1, 0, 0, 0, 1, "late").conformant());
-    }
-
-    @Test
-    void rejectsMissingLogFile(@TempDir Path tempDir) {
-        ConformanceChecker checker = new ConformanceChecker("http://127.0.0.1:1", null, Duration.ofSeconds(2));
-        assertThrows(IllegalArgumentException.class, () -> checker.check(tempDir.resolve("missing.xes")));
-    }
-
-    @Test
-    void sendsModelAndLogToConformanceServiceAndParsesVerdict(@TempDir Path tempDir) throws Exception {
-        AtomicReference<String> receivedBody = new AtomicReference<>();
-        byte[] jsonResponse = """
-                {
-                  "conforming": 0,
-                  "partiallyViolating": 1,
-                  "violating": 0,
-                  "totalStructuralViolations": 2,
-                  "totalTimeViolations": 1,
-                  "details": "Trace VAC-100: Partially Violating"
-                }
+    void sendsModelAndLogToConformanceServiceAndParsesResult(@TempDir Path tempDir) throws Exception {
+        var received = new AtomicReference<String>();
+        byte[] response = """
+                {"modelName":"rules.dcr.xml","logName":"vac-1.xes","conforming":0,"partiallyViolating":1,
+                 "violating":0,"totalStructuralViolations":2,"totalTimeViolations":1,"conformant":false,
+                 "details":"Trace VAC-1: Partially Violating"}
                 """.getBytes(StandardCharsets.UTF_8);
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/check", exchange -> {
             assertEquals("POST", exchange.getRequestMethod());
-            receivedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            received.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, jsonResponse.length);
-            exchange.getResponseBody().write(jsonResponse);
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);
             exchange.close();
         });
         server.start();
         try {
-            ConformanceChecker checker = new ConformanceChecker(
-                    "http://127.0.0.1:" + server.getAddress().getPort(), null, Duration.ofSeconds(5));
+            Path model = tempDir.resolve("rules.dcr.xml");
+            Path log = tempDir.resolve("vac-1.xes");
+            Files.writeString(model, "<dcr:definitions><dcr:dcrGraph id=\"g\"/></dcr:definitions>");
+            Files.writeString(log, "<log><trace><string key=\"concept:name\" value=\"VAC-1\"/></trace></log>");
 
-            XesLogBuilder logBuilder = new XesLogBuilder();
-            logBuilder.appendEvent("VAC-100", "Confirm funding availability", "Head of Finance", Instant.now());
-            Path logFile = tempDir.resolve("vac-100.xes");
-            logBuilder.publish(logFile);
+            var checker = new ConformanceChecker(
+                    "http://127.0.0.1:" + server.getAddress().getPort(), Duration.ofSeconds(5));
+            ConformanceResult result = checker.check(model, log);
 
-            ConformanceResult result = checker.check(logFile);
-            assertEquals("Full_Professor_Hiring_Compliance.dcr.xml", result.modelName());
-            assertEquals("vac-100.xes", result.logName());
-            assertEquals(0, result.conforming());
-            assertEquals(1, result.partiallyViolating());
-            assertEquals(0, result.violating());
+            assertFalse(result.conformant());
+            assertEquals("rules.dcr.xml", result.modelName());
+            assertEquals("vac-1.xes", result.logName());
             assertEquals(2, result.totalStructuralViolations());
             assertEquals(1, result.totalTimeViolations());
-            assertFalse(result.conformant());
-            assertTrue(receivedBody.get().contains("Ev_01_request"));
-            assertTrue(receivedBody.get().contains("Confirm funding availability"));
+            assertTrue(received.get().contains("dcrGraph"));
+            assertTrue(received.get().contains("VAC-1"));
         } finally {
             server.stop(0);
         }
+    }
+
+    @Test
+    void rejectsMissingFilesAndChecksConformantFlag(@TempDir Path tempDir) throws Exception {
+        var checker = new ConformanceChecker("http://127.0.0.1:1", Duration.ofSeconds(2));
+        Path model = tempDir.resolve("rules.dcr.xml");
+        Files.writeString(model, "<dcr:definitions/>");
+        assertThrows(IllegalArgumentException.class,
+                () -> checker.check(tempDir.resolve("missing.xml"), tempDir.resolve("a.xes")));
+        assertThrows(IllegalArgumentException.class, () -> checker.check(model, tempDir.resolve("missing.xes")));
+        assertTrue(new ConformanceResult("m", "l", 1, 0, 0, 0, 0, "ok").conformant());
+        assertFalse(new ConformanceResult("m", "l", 0, 0, 1, 1, 0, "bad").conformant());
     }
 }

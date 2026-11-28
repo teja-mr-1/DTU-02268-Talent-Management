@@ -9,10 +9,15 @@ import org.apache.flink.api.connector.sink2.WriterInitContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class ConformanceCheckSink implements Sink<VacancyLogReady> {
     private static final Logger log = LoggerFactory.getLogger(ConformanceCheckSink.class);
+    private static final String DEFAULT_MODEL_RESOURCE = "/dcr/Full_Professor_Hiring_Compliance.dcr.xml";
     private final String runtimeId;
 
     public ConformanceCheckSink(String runtimeId) {
@@ -36,11 +41,19 @@ public final class ConformanceCheckSink implements Sink<VacancyLogReady> {
                     return;
                 }
                 try {
-                    ConformanceResult result = services.checker().check(Path.of(ready.xesPath));
+                    Path xesFile = Path.of(ready.xesPath);
+                    String modelPath = Settings.value("DCR_MODEL_PATH", "").trim();
+                    ConformanceResult result = !modelPath.isEmpty()
+                            ? services.checker().check(Path.of(modelPath), xesFile)
+                            : services.checker().checkXml(
+                                    loadDefaultModelXml(),
+                                    Path.of(DEFAULT_MODEL_RESOURCE).getFileName().toString(),
+                                    Files.readString(xesFile, StandardCharsets.UTF_8),
+                                    xesFile.getFileName().toString());
                     if (services.store() != null) {
                         services.store().recordConformanceResult(ready.vacancyId, result);
                     }
-                } catch (RuntimeException error) {
+                } catch (IOException | RuntimeException error) {
                     log.error("Conformance check failed for vacancyId={}: {}", ready.vacancyId, error.getMessage());
                     if (services.store() != null) {
                         services.store().recordConformanceError(ready.vacancyId, error.getMessage());
@@ -51,5 +64,14 @@ public final class ConformanceCheckSink implements Sink<VacancyLogReady> {
             @Override public void flush(boolean endOfInput) {}
             @Override public void close() {}
         };
+    }
+
+    private static String loadDefaultModelXml() throws IOException {
+        try (InputStream stream = ConformanceCheckSink.class.getResourceAsStream(DEFAULT_MODEL_RESOURCE)) {
+            if (stream == null) {
+                throw new IOException("Bundled DCR model not found: " + DEFAULT_MODEL_RESOURCE);
+            }
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 }
