@@ -39,11 +39,12 @@ DTU-02268-Talent-Management/
 With the applications service running, open `http://localhost:8090/manager.html`.
 The overview shows six hardcoded pending applications and counts by position.
 “Distribute applications” opens `/distribution.html`, where those same applications
-have fixed employee reviewers. “Confirm distribution” sends the proposed assignments.
+each have an employee dropdown. “Confirm distribution” sends the selected reviewers.
 
 The overview calls `GET /applications?status=pending`, executing DCR event `A1`
 and returning an empty JSON array. Confirmation calls `PUT /applications/distribute`,
-executing DCR event `A12` and returning HTTP 204. The UI still uses shared sample data.
+which queues the assignments and returns HTTP 202. Flink analyzes employee workloads
+before executing DCR event `A12`. The UI still uses shared sample data.
 The existing application form remains at `/index.html`.
 
 ## 5. DCR scale-up process
@@ -62,29 +63,24 @@ no simulation ID is available and HTTP 502 when DCR rejects or cannot receive an
 
 The application-received process continues to use Camunda.
 
-## 6. Step 3: Trace Collection & DCR Conformance Checking
+## 6. DCR conformance checking
 
-Hiring trace events are sent into the `applications` service via REST (for example using Camunda 8's Outbound REST Connector), grouped per `vacancyId` in embedded Flink (`VacancyTraceCollector`), written as an IEEE `.xes` file when `terminal: true` arrives (`XesLogBuilder`), and checked via HTTP against the lightweight `conformance` sidecar (`source/conformance-service`) powered directly by DTU Process Doctor's `dcr-engine` (`hugoalopez-dtu/dcr-js`). Generated `.xes` logs can also be downloaded and uploaded directly into `https://processdoctor.compute.dtu.dk/` for visual heatmap inspection.
+The `conformance` service (`source/conformance-service`, port `8091`) runs DTU Process
+Doctor's `dcr-engine` (`hugoalopez-dtu/dcr-js`, fetched at build time) over HTTP
+(`POST /check`, `GET /health`).
 
-### Endpoints
+In `source/flink-app`, inject `ConformanceChecker` and call `check(modelFile, logFile)`
+or `checkXml(modelXml, modelName, logXml, logName)`. The service URL comes from
+`CONFORMANCE_SERVICE_URL` (set in `compose.yaml`).
+Each XES event's `concept:name` and `role` attributes must match the DCR model's
+`description` and `role` attributes.
 
-- `POST /api/traces/events` - Send a hiring trace event into Flink:
-  ```json
-  {
-    "vacancyId": "VAC-FP-2026-01",
-    "eventName": "Confirm funding availability",
-    "role": "Head of Finance",
-    "timestamp": "2026-11-26T12:00:00Z",
-    "terminal": false
-  }
-  ```
-  `role` (defaults to `"System"`), `timestamp` (ISO-8601, defaults to now), and `terminal` (defaults to `false`) are optional. Set `"terminal": true` on the final event to publish the `.xes` log and trigger conformance checking.
-- `GET /api/traces` - View collected traces, `.xes` paths, and conformance verdicts.
-- `GET /api/traces/{vacancyId}/xes` - Download the generated `.xes` XML file.
+Run tests with `cd source/conformance-service && npm test` and `cd source/flink-app && ./gradlew test`.
 
-### Configuration
+## 7. Trace collection & per-vacancy XES log building
 
-- `XES_OUTPUT_DIR` - Output directory for `.xes` files (default: `data/xes`, mapped to `./xes-logs` in Docker Compose).
-- `AUTO_CONFORMANCE_CHECK` - `true` (default) to check automatically via the `conformance` service when a terminal event arrives, or `false` to only write `.xes` files.
-- `CONFORMANCE_SERVICE_URL` - URL of the `dcr-engine` conformance service (default: `http://127.0.0.1:8091`, set to `http://conformance:8091` in `compose.yaml`).
-- `DCR_MODEL_PATH` - Optional path to override the bundled default `Full_Professor_Hiring_Compliance.dcr.xml`.
+Hiring trace events can be sent to `POST /api/traces/events` (`{vacancyId, eventName, role, timestamp, terminal}`),
+grouped per `vacancyId` in embedded Flink (`VacancyTraceCollector`), written as an `.xes` file
+when `terminal: true` arrives (`XesLogBuilder`), and checked automatically via `ConformanceCheckSink`
+(configurable via `XES_OUTPUT_DIR`, `AUTO_CONFORMANCE_CHECK`, and `DCR_MODEL_PATH`).
+Inspect traces via `GET /api/traces` and download logs via `GET /api/traces/{vacancyId}/xes`.

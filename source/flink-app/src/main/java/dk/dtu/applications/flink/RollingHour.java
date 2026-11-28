@@ -29,7 +29,7 @@ public class RollingHour extends KeyedProcessFunction<String, Application, Appli
     static final long HOUR = 3_600_000L;
     private transient ListState<Long> arrivals;
     @Override public void open(OpenContext context) {
-        if (inboxId != null) scaleUp = FlinkRegistry.scaleUpState(inboxId);
+        if (inboxId != null) scaleUp = FlinkRegistry.getScaleUpState(inboxId);
         arrivals = getRuntimeContext().getListState(new ListStateDescriptor<>("arrival-times", Long.class));
     }
     @Override public void processElement(Application application, Context context, Collector<ApplicationReceived> out) throws Exception {
@@ -40,7 +40,7 @@ public class RollingHour extends KeyedProcessFunction<String, Application, Appli
         arrivals.update(active);
         log.info("Application counted applicationId={} applicationsInLastHour={}", application.applicationId, active.size());
         out.collect(new ApplicationReceived(application, active.size()));
-        if (!wasAbove && active.size() > 5 && scaleUp.simulationId() == null) {
+        if (!wasAbove && active.size() > 5 && scaleUp.getSimulationId() == null) {
             log.info("Scale-up threshold crossed applicationId={} applicationsInLastHour={}", application.applicationId, active.size());
             context.output(SCALE_UP, new ScaleUpRequested(application, active.size()));
         }

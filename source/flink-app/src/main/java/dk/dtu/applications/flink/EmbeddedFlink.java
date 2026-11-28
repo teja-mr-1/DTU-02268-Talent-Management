@@ -2,6 +2,7 @@ package dk.dtu.applications.flink;
 
 import dk.dtu.applications.ApplicationJob;
 import dk.dtu.applications.camunda.ApplicationReceivedSink;
+import dk.dtu.applications.dcr.DistributionSink;
 import dk.dtu.applications.dcr.ScaleUpRequestedSink;
 import dk.dtu.applications.model.ConformanceChecker;
 import jakarta.annotation.PreDestroy;
@@ -25,6 +26,7 @@ final class EmbeddedFlink implements ApplicationRunner {
     private final ApplicationContext context;
     private final ApplicationReceivedSink applicationSink;
     private final ScaleUpRequestedSink scaleUpSink;
+    private final DistributionSink distributionSink;
     private final VacancyTraceStore traceStore;
     private final ConformanceChecker conformanceChecker;
     private String inboxId;
@@ -38,12 +40,14 @@ final class EmbeddedFlink implements ApplicationRunner {
             ApplicationContext context,
             ApplicationReceivedSink applicationSink,
             ScaleUpRequestedSink scaleUpSink,
+            DistributionSink distributionSink,
             VacancyTraceStore traceStore,
             ConformanceChecker conformanceChecker) {
         this.inbox = inbox;
         this.context = context;
         this.applicationSink = applicationSink;
         this.scaleUpSink = scaleUpSink;
+        this.distributionSink = distributionSink;
         this.traceStore = traceStore;
         this.conformanceChecker = conformanceChecker;
     }
@@ -52,7 +56,7 @@ final class EmbeddedFlink implements ApplicationRunner {
         log.info("Starting embedded Flink job");
         inboxId = FlinkRegistry.register(inbox, scaleUpSink.state());
         runtimeId = RuntimeRegistry.register(traceStore, conformanceChecker);
-        execution = ApplicationJob.create(inboxId, runtimeId, applicationSink, scaleUpSink);
+        execution = ApplicationJob.create(inboxId, runtimeId, applicationSink, scaleUpSink, distributionSink);
         job = execution.executeAsync("Talent application intake");
         log.info("Embedded Flink job submitted jobId={}", job.getJobID());
         job.getJobExecutionResult().whenComplete((result, failure) -> {

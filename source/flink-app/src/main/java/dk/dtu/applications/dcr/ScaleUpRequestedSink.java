@@ -31,7 +31,7 @@ public final class ScaleUpRequestedSink implements Sink<ScaleUpRequested> {
     }
 
     @Override public SinkWriter<ScaleUpRequested> createWriter(WriterInitContext context) {
-        return new Writer(client, inboxId == null ? state : FlinkRegistry.scaleUpState(inboxId));
+        return new Writer(client, inboxId == null ? state : FlinkRegistry.getScaleUpState(inboxId));
     }
 
     private static class Writer implements SinkWriter<ScaleUpRequested> {
@@ -42,14 +42,14 @@ public final class ScaleUpRequestedSink implements Sink<ScaleUpRequested> {
 
         @Override public void write(ScaleUpRequested event, Context context) {
             synchronized (state) {
-                if (state.simulationId() != null) {
-                    log.info("Skipping scale-up: simulation already active simulationId={}", state.simulationId());
+                if (state.getSimulationId() != null) {
+                    log.info("Skipping scale-up: simulation already active simulationId={}", state.getSimulationId());
                     return;
                 }
                 try {
                     client.startProcess();
                     state.setSimulationId(client.getNewestProcessId());
-                    log.info("Scale-up process started simulationId={}", state.simulationId());
+                    log.info("Scale-up process started simulationId={}", state.getSimulationId());
                 } catch (RuntimeException failure) {
                     log.error("DCR scale-up request failed", failure);
                     throw failure;

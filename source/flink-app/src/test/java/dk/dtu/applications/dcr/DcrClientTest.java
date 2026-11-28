@@ -47,11 +47,11 @@ class DcrClientTest {
             }
             try (var writer = sink.createWriter(null)) {
                 writer.write(new ScaleUpRequested(), null);
-                assertEquals("new", state.simulationId());
+                assertEquals("new", state.getSimulationId());
                 writer.write(new ScaleUpRequested(), null);
             }
-            client.executeEvent(state.simulationId(), "A1");
-            client.executeEvent(state.simulationId(), "A12");
+            client.executeEvent(state.getSimulationId(), "A1");
+            client.executeEvent(state.getSimulationId(), "A12");
             assertEquals(List.of("POST /graphs/2016808/sims", "GET /graphs/2016808/sims/",
                 "POST /graphs/2016808/sims/new/events/A1",
                 "POST /graphs/2016808/sims/new/events/A12"), calls);
