@@ -84,17 +84,18 @@ services:
   # Deploy before accepting applications: missing process definitions would fail the sink.
   deploy-processes:
     image: curlimages/curl:8.17.0
+    # One deployment: the full professor hiring BPMN and its linked forms must be deployed together.
+    entrypoint: ["/bin/sh", "-ec"]
     command:
-      - --fail-with-body
-      - --silent
-      - --show-error
-      - --user
-      - demo:demo
-      - --form
-      - resources=@/models/application-received.bpmn
-      - http://orchestration:8080/v2/deployments
+      - |
+        set --
+        for f in /models/application-received.bpmn /hiring/*.bpmn /hiring/*.form; do
+          set -- "$$@" --form "resources=@$$f"
+        done
+        exec curl --fail-with-body --silent --show-error --user demo:demo "$$@" http://orchestration:8080/v2/deployments
     volumes:
       - ./source/camunda:/models:ro
+      - ./models/bpmn:/hiring:ro
     depends_on:
       orchestration:
         condition: service_healthy

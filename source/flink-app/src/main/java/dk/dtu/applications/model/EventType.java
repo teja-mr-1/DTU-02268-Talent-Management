@@ -3,7 +3,10 @@ package dk.dtu.applications.model;
 public enum EventType {
     APPLICATION(Application.class),
     DISTRIBUTION(Distribution.class),
-    PENDING_APPLICATIONS_VIEWED(PendingApplicationsViewed.class);
+    PENDING_APPLICATIONS_VIEWED(PendingApplicationsViewed.class),
+    HIRING_REQUESTED(HiringRequested.class),
+    OUTGOING_MESSAGE(OutgoingMessage.class),
+    OFFER_RESPONSE(OfferResponse.class);
 
     private final Class<?> payloadType;
     EventType(Class<?> payloadType) { this.payloadType = payloadType; }

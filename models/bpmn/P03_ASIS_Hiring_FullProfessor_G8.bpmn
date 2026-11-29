@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0qsfnm6" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.51.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0qsfnm6" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.51.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
   <bpmn:collaboration id="Collaboration_0p3e5fy">
-    <bpmn:participant id="Participant_07rebrf" name="DTU" processRef="Process_0r75jhm" />
-    <bpmn:participant id="Participant_1se68ir" name="External Assessment Committee" processRef="Process_0335z6c" />
+    <bpmn:participant id="Participant_07rebrf" name="DTU" processRef="hiring-full-professor" />
+    <bpmn:participant id="Participant_1se68ir" name="External Assessment Committee" processRef="external-assessment" />
     <bpmn:participant id="Participant_1hw63ne" name="Candidates" />
     <bpmn:messageFlow id="Flow_1lfmrv4" sourceRef="Participant_1hw63ne" targetRef="Activity_0mgz0pr" />
     <bpmn:messageFlow id="Flow_17w3i0p" sourceRef="Activity_1717wdk" targetRef="Participant_1hw63ne" />
@@ -12,12 +12,8 @@
     <bpmn:messageFlow id="Flow_1y3mm1i" sourceRef="Activity_15emhmi" targetRef="Participant_1hw63ne" />
     <bpmn:messageFlow id="Flow_0rizxtj" sourceRef="Participant_1hw63ne" targetRef="Activity_1us9vw0" />
     <bpmn:messageFlow id="Flow_09ggkm2" sourceRef="Activity_0aiaz01" targetRef="Activity_1elg6j7" />
-    <bpmn:textAnnotation id="TextAnnotation_1cxv8vd">
-      <bpmn:text>Yellow = maps to DCR</bpmn:text>
-    </bpmn:textAnnotation>
-    <bpmn:association id="Association_1bfxy4j" associationDirection="None" sourceRef="req_opening" targetRef="TextAnnotation_1cxv8vd" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_0r75jhm" isExecutable="true">
+  <bpmn:process id="hiring-full-professor" name="Hiring full professor" isExecutable="true">
     <bpmn:laneSet id="LaneSet_09yann7">
       <bpmn:lane id="Lane_1fxoph4" name="DTU Compute Hiring Group">
         <bpmn:flowNodeRef>Activity_19fhkff</bpmn:flowNodeRef>
@@ -36,6 +32,7 @@
         <bpmn:flowNodeRef>Event_0qpdoym</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0b7c6t5</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0mgz0pr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>register_applicant</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_19h82hf</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_15emhmi</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1us9vw0</bpmn:flowNodeRef>
@@ -80,7 +77,7 @@
     <bpmn:startEvent id="StartEvent_1" name="Vacancy Identified">
       <bpmn:extensionElements>
         <zeebe:ioMapping>
-          <zeebe:output source="=[&#34;A&#34;, &#34;B&#34;, &#34;C&#34;, &#34;D&#34;]" target="applicants" />
+          <zeebe:output source="=[]" target="applicants" />
           <zeebe:output source="=[]" target="selected_applicants" />
         </zeebe:ioMapping>
       </bpmn:extensionElements>
@@ -129,8 +126,8 @@
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=not(is empty(selected_applicants))</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1pn1lzi" sourceRef="Activity_1717wdk" targetRef="Activity_0sbu73t" />
-    <bpmn:sequenceFlow id="Flow_0183a6n" name="Offer rejected/no response by deadline" sourceRef="Gateway_0b7c6t5" targetRef="Activity_19fhkff">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=false</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_0183a6n" name="Offer rejected" sourceRef="Gateway_0b7c6t5" targetRef="Activity_19fhkff">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=offer_accepted != true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_041cmxg" sourceRef="Activity_0sbu73t" targetRef="Gateway_17vxqte" />
     <bpmn:sequenceFlow id="Flow_1c4q1xk" sourceRef="Gateway_0p1qnnc" targetRef="Activity_0ecyg60" />
@@ -145,18 +142,22 @@
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1btr1bl</bpmn:incoming>
       <bpmn:incoming>Flow_0183a6n</bpmn:incoming>
+      <bpmn:incoming>Flow_offer_timeout</bpmn:incoming>
       <bpmn:outgoing>Flow_1sbtk6d</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Activity_0oqtlty" name="Conduct second round interviews">
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="interview_2" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=false" target="candidates_interviewed_2" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1e3dvy9</bpmn:incoming>
       <bpmn:outgoing>Flow_1btr1bl</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics>
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=final_candidates" />
+          <zeebe:loopCharacteristics inputCollection="=final_candidates" inputElement="candidate" outputCollection="interview_2_results" outputElement="={candidate: candidate, completed: candidates_interviewed_2}" />
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:userTask>
@@ -164,12 +165,15 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="interview_1" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=false" target="candidates_interviewed_1" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0irfwy7</bpmn:incoming>
       <bpmn:outgoing>Flow_1e3dvy9</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics>
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=final_candidates" />
+          <zeebe:loopCharacteristics inputCollection="=final_candidates" inputElement="candidate" outputCollection="interview_1_results" outputElement="={candidate: candidate, completed: candidates_interviewed_1}" />
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:userTask>
@@ -177,12 +181,15 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="evaluate_candidates" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=false" target="candidates_evaluated" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0vpnycd</bpmn:incoming>
       <bpmn:outgoing>Flow_0uctniz</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics>
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=final_candidates" />
+          <zeebe:loopCharacteristics inputCollection="=final_candidates" inputElement="candidate" outputCollection="teaching_evaluations" outputElement="={candidate: candidate, completed: candidates_evaluated}" />
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:userTask>
@@ -271,7 +278,7 @@
       <bpmn:outgoing>Flow_0vpnycd</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="Gateway_0l5tjhr">
-      <bpmn:incoming>Flow_06k3q1i</bpmn:incoming>
+      <bpmn:incoming>Flow_deadline_passed</bpmn:incoming>
       <bpmn:outgoing>Flow_1g6kenv</bpmn:outgoing>
       <bpmn:outgoing>Flow_1aedko1</bpmn:outgoing>
     </bpmn:exclusiveGateway>
@@ -279,11 +286,23 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="hr_posting_form" />
+        <zeebe:ioMapping>
+          <zeebe:output source="=now() + duration(application_period)" target="application_deadline" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_13xnx0k</bpmn:incoming>
       <bpmn:outgoing>Flow_0z2b2i9</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:sequenceFlow id="Flow_06k3q1i" sourceRef="Activity_0mgz0pr" targetRef="Gateway_0l5tjhr" />
+    <bpmn:sequenceFlow id="Flow_to_register" sourceRef="Activity_0mgz0pr" targetRef="register_applicant" />
+    <bpmn:sequenceFlow id="Flow_register_loop" sourceRef="register_applicant" targetRef="Activity_0mgz0pr" />
+    <bpmn:sequenceFlow id="Flow_deadline_passed" name="Deadline passed" sourceRef="Event_19h82hf" targetRef="Gateway_0l5tjhr" />
+    <bpmn:scriptTask id="register_applicant" name="Register applicant">
+      <bpmn:extensionElements>
+        <zeebe:script expression="=if list contains(applicants, applicant) then applicants else append(applicants, applicant)" resultVariable="applicants" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_to_register</bpmn:incoming>
+      <bpmn:outgoing>Flow_register_loop</bpmn:outgoing>
+    </bpmn:scriptTask>
     <bpmn:sequenceFlow id="Flow_0z2b2i9" sourceRef="Activity_0argylm" targetRef="Activity_0mgz0pr" />
     <bpmn:dataObjectReference id="DataObjectReference_1cbpafk" name="Employment contract" dataObjectRef="DataObject_1w8m15a" />
     <bpmn:dataObject id="DataObject_1w8m15a" />
@@ -307,10 +326,11 @@
       <bpmn:outgoing>Flow_0183a6n</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_0bpgwd2" name="Offer accepted" sourceRef="Gateway_0b7c6t5" targetRef="Activity_1yx7601">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=offer_accepted = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0absglp" sourceRef="Activity_1yx7601" targetRef="Event_0qpdoym" />
     <bpmn:sequenceFlow id="Flow_0cqkaaj" sourceRef="Activity_1us9vw0" targetRef="Gateway_0b7c6t5" />
+    <bpmn:sequenceFlow id="Flow_offer_timeout" name="No response by deadline" sourceRef="Event_1uaaw3i" targetRef="Activity_19fhkff" />
     <bpmn:sequenceFlow id="Flow_1byvw37" sourceRef="Activity_15emhmi" targetRef="Activity_1us9vw0" />
     <bpmn:userTask id="confirm_funding" name="Confirm budget availability">
       <bpmn:extensionElements>
@@ -324,12 +344,13 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="external_committee_selection_form" />
+        <zeebe:ioMapping>
+          <zeebe:output source="=for m in committee_members return m.name" target="external_committee_members" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1pn1lzi</bpmn:incoming>
       <bpmn:outgoing>Flow_041cmxg</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:dataObjectReference id="DataObjectReference_19z8k7m" name="Applications" dataObjectRef="DataObject_0zbf5do" />
-    <bpmn:dataObject id="DataObject_0zbf5do" />
     <bpmn:userTask id="Activity_02yrc3f" name="Select applicants for assessment">
       <bpmn:extensionElements>
         <zeebe:userTask />
@@ -343,42 +364,74 @@
         <bpmn:targetRef>Property_0bwxnvn</bpmn:targetRef>
       </bpmn:dataInputAssociation>
     </bpmn:userTask>
-    <bpmn:receiveTask id="Activity_0mgz0pr" name="Collect applications">
+    <bpmn:receiveTask id="Activity_0mgz0pr" name="Collect applications" messageRef="msg_application_received">
       <bpmn:incoming>Flow_0z2b2i9</bpmn:incoming>
-      <bpmn:outgoing>Flow_06k3q1i</bpmn:outgoing>
+      <bpmn:incoming>Flow_register_loop</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_register</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataOutputAssociation_0uidc54">
         <bpmn:targetRef>DataObjectReference_19z8k7m</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
-      <bpmn:standardLoopCharacteristics />
     </bpmn:receiveTask>
     <bpmn:boundaryEvent id="Event_19h82hf" name="Application deadline" attachedToRef="Activity_0mgz0pr">
+      <bpmn:outgoing>Flow_deadline_passed</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_0ryto7k">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT10S</bpmn:timeDuration>
+        <bpmn:timeDate xsi:type="bpmn:tFormalExpression">=application_deadline</bpmn:timeDate>
       </bpmn:timerEventDefinition>
     </bpmn:boundaryEvent>
     <bpmn:sendTask id="Activity_1717wdk" name="Notify applicants of their selection">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=applicant" target="recipient" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="candidate" />
+          <zeebe:header key="subject" value="You have been selected for assessment for the full professor position" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_0h01zrf</bpmn:incoming>
       <bpmn:outgoing>Flow_1pn1lzi</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics>
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=selected_applicants" />
+          <zeebe:loopCharacteristics inputCollection="=selected_applicants" inputElement="applicant" />
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:sendTask>
     <bpmn:sendTask id="Activity_0hpbcx0" name="Notify applicants of committee composition">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=applicant" target="recipient" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="candidate" />
+          <zeebe:header key="subject" value="The external assessment committee for your application has been appointed" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1hzf0mv</bpmn:incoming>
       <bpmn:outgoing>Flow_02m2414</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics>
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=selected_applicants" />
+          <zeebe:loopCharacteristics inputCollection="=selected_applicants" inputElement="applicant" />
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:sendTask>
     <bpmn:sendTask id="Activity_1ynuleo" name="Request assessment of candidates">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=hiring_id" target="correlation_key" />
+          <zeebe:input source="={hiring_id: hiring_id, selected_applicants: selected_applicants}" target="payload" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="process" />
+          <zeebe:header key="message" value="assessment_requested" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_08sez65</bpmn:incoming>
       <bpmn:outgoing>Flow_17a2kwv</bpmn:outgoing>
     </bpmn:sendTask>
-    <bpmn:receiveTask id="Activity_1elg6j7" name="Candidate feedback received">
+    <bpmn:receiveTask id="Activity_1elg6j7" name="Candidate feedback received" messageRef="msg_committee_feedback">
       <bpmn:incoming>Flow_17a2kwv</bpmn:incoming>
       <bpmn:outgoing>Flow_004el3b</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataOutputAssociation_17ejucq">
@@ -386,37 +439,65 @@
       </bpmn:dataOutputAssociation>
     </bpmn:receiveTask>
     <bpmn:sendTask id="Activity_0iyaxc5" name="Invite candidates to interviews">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=candidate" target="recipient" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="candidate" />
+          <zeebe:header key="subject" value="You are invited to interviews for the full professor position" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_0uctniz</bpmn:incoming>
       <bpmn:outgoing>Flow_0irfwy7</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics>
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=final_candidates" />
+          <zeebe:loopCharacteristics inputCollection="=final_candidates" inputElement="candidate" />
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:sendTask>
     <bpmn:sendTask id="Activity_15emhmi" name="Send offer to preferred candidate">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=selected_candidate" target="recipient" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="candidate" />
+          <zeebe:header key="kind" value="offer" />
+          <zeebe:header key="subject" value="You are offered the full professor position. Please accept or reject the offer." />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1sbtk6d</bpmn:incoming>
       <bpmn:outgoing>Flow_1byvw37</bpmn:outgoing>
     </bpmn:sendTask>
-    <bpmn:receiveTask id="Activity_1us9vw0" name="Wait for candidate response">
+    <bpmn:receiveTask id="Activity_1us9vw0" name="Wait for candidate response" messageRef="msg_offer_response">
       <bpmn:incoming>Flow_1byvw37</bpmn:incoming>
       <bpmn:outgoing>Flow_0cqkaaj</bpmn:outgoing>
     </bpmn:receiveTask>
     <bpmn:boundaryEvent id="Event_1uaaw3i" name="Offer acceptance deadline" attachedToRef="Activity_1us9vw0">
+      <bpmn:outgoing>Flow_offer_timeout</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_1upjcmj">
         <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:boundaryEvent>
+    <bpmn:dataObjectReference id="DataObjectReference_19z8k7m" name="Applications" dataObjectRef="DataObject_0zbf5do" />
+    <bpmn:dataObject id="DataObject_0zbf5do" />
   </bpmn:process>
-  <bpmn:process id="Process_0335z6c" isExecutable="false">
+  <bpmn:process id="external-assessment" name="External assessment" isExecutable="true">
     <bpmn:startEvent id="Event_1rhej09" name="Candidate assessment requested">
       <bpmn:outgoing>Flow_0s48en8</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_0ijrelp" />
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0ijrelp" messageRef="msg_assessment_requested" />
     </bpmn:startEvent>
     <bpmn:userTask id="Activity_1m6czrg" name="Assess selected candidates">
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="external_committee_feedback_form" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=for a in selected_applicants return {applicant: a, feedback: null}" target="applicant_feedback" />
+          <zeebe:output source="=applicant_feedback" target="external_committee_feedback" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0s48en8</bpmn:incoming>
       <bpmn:outgoing>Flow_1lfrbpk</bpmn:outgoing>
@@ -428,30 +509,37 @@
     <bpmn:sequenceFlow id="Flow_1lfrbpk" sourceRef="Activity_1m6czrg" targetRef="Activity_0aiaz01" />
     <bpmn:sequenceFlow id="Flow_1hra68i" sourceRef="Activity_0aiaz01" targetRef="Event_1r8x4m1" />
     <bpmn:sendTask id="Activity_0aiaz01" name="Provide DTU with feedback on candidates">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=hiring_id" target="correlation_key" />
+          <zeebe:input source="={external_committee_feedback: external_committee_feedback}" target="payload" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="process" />
+          <zeebe:header key="message" value="committee_feedback" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1lfrbpk</bpmn:incoming>
       <bpmn:outgoing>Flow_1hra68i</bpmn:outgoing>
     </bpmn:sendTask>
   </bpmn:process>
-  <bpmn:message id="Message_2cg1u8s" name="Message_2cg1u8s">
+  <bpmn:message id="msg_application_received" name="application_received">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=incoming_applications" />
+      <zeebe:subscription correlationKey="=position" />
     </bpmn:extensionElements>
   </bpmn:message>
-  <bpmn:message id="Message_02p07s8" name="Message_02p07s8">
+  <bpmn:message id="msg_committee_feedback" name="committee_feedback">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=candidate_responses" />
+      <zeebe:subscription correlationKey="=hiring_id" />
     </bpmn:extensionElements>
   </bpmn:message>
-  <bpmn:message id="Message_29dohfd" name="Message_29dohfd">
+  <bpmn:message id="msg_offer_response" name="offer_response">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=external_committee_response" />
+      <zeebe:subscription correlationKey="=hiring_id" />
     </bpmn:extensionElements>
   </bpmn:message>
-  <bpmn:message id="Message_1nt7lbi" name="receive_applications">
-    <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=receive_applications" />
-    </bpmn:extensionElements>
-  </bpmn:message>
+  <bpmn:message id="msg_assessment_requested" name="assessment_requested" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0p3e5fy">
       <bpmndi:BPMNShape id="Participant_07rebrf_di" bpmnElement="Participant_07rebrf" isHorizontal="true">
@@ -484,31 +572,31 @@
           <dc:Bounds x="215" y="215" width="90" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0dweq05_di" bpmnElement="req_opening" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0dweq05_di" bpmnElement="req_opening">
         <dc:Bounds x="330" y="150" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1jhk099_di" bpmnElement="Gateway_1jhk099" isMarkerVisible="true">
         <dc:Bounds x="505" y="785" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1lv4kum_di" bpmnElement="Activity_0y815k5" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_1lv4kum_di" bpmnElement="Activity_0y815k5">
         <dc:Bounds x="330" y="770" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0nv6mni_di" bpmnElement="Activity_19fhkff" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0nv6mni_di" bpmnElement="Activity_19fhkff">
         <dc:Bounds x="3410" y="1200" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_06jrfyq_di" bpmnElement="Activity_0oqtlty" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_06jrfyq_di" bpmnElement="Activity_0oqtlty">
         <dc:Bounds x="3250" y="1200" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0v6xixb_di" bpmnElement="Activity_14y5o5q" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0v6xixb_di" bpmnElement="Activity_14y5o5q">
         <dc:Bounds x="3090" y="1200" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1d4vw8r_di" bpmnElement="Activity_02r7m32" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_1d4vw8r_di" bpmnElement="Activity_02r7m32">
         <dc:Bounds x="2770" y="1200" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0j1amww_di" bpmnElement="Activity_004i5ur" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0j1amww_di" bpmnElement="Activity_004i5ur">
         <dc:Bounds x="750" y="880" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1rft0ys_di" bpmnElement="Gateway_1rft0ys" isMarkerVisible="true">
@@ -520,7 +608,7 @@
       <bpmndi:BPMNShape id="Gateway_1mj2kv1_di" bpmnElement="Gateway_1mj2kv1" isMarkerVisible="true">
         <dc:Bounds x="945" y="895" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0qfjn23_di" bpmnElement="Activity_0ecyg60" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0qfjn23_di" bpmnElement="Activity_0ecyg60">
         <dc:Bounds x="2280" y="1200" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
@@ -545,7 +633,7 @@
           <dc:Bounds x="2265" y="352" width="51" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0qset0x_di" bpmnElement="Activity_08grn1y" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0qset0x_di" bpmnElement="Activity_08grn1y">
         <dc:Bounds x="2490" y="820" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
@@ -555,13 +643,16 @@
       <bpmndi:BPMNShape id="Activity_1n7xi9p_di" bpmnElement="Activity_0argylm">
         <dc:Bounds x="870" y="1510" width="100" height="80" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="register_applicant_di" bpmnElement="register_applicant">
+        <dc:Bounds x="1110" y="1390" width="100" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DataObjectReference_1cbpafk_di" bpmnElement="DataObjectReference_1cbpafk">
         <dc:Bounds x="3892" y="1555" width="36" height="50" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="3879" y="1612" width="62" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_195se4c_di" bpmnElement="Activity_1yx7601" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_195se4c_di" bpmnElement="Activity_1yx7601">
         <dc:Bounds x="3860" y="1430" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0qpdoym_di" bpmnElement="Event_0qpdoym">
@@ -573,20 +664,14 @@
       <bpmndi:BPMNShape id="Gateway_0b7c6t5_di" bpmnElement="Gateway_0b7c6t5" isMarkerVisible="true">
         <dc:Bounds x="3715" y="1445" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1yjnp5y_di" bpmnElement="confirm_funding" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_1yjnp5y_di" bpmnElement="confirm_funding">
         <dc:Bounds x="610" y="530" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1st2vge_di" bpmnElement="Activity_0sbu73t" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_1st2vge_di" bpmnElement="Activity_0sbu73t">
         <dc:Bounds x="1690" y="150" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_19z8k7m_di" bpmnElement="DataObjectReference_19z8k7m">
-        <dc:Bounds x="1162" y="1405" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1150" y="1381" width="60" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1magr49_di" bpmnElement="Activity_02yrc3f" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_1magr49_di" bpmnElement="Activity_02yrc3f">
         <dc:Bounds x="1440" y="1200" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1mtq8r7_di" bpmnElement="Activity_0mgz0pr">
@@ -601,7 +686,7 @@
       <bpmndi:BPMNShape id="Activity_06f3rso_di" bpmnElement="Activity_1ynuleo">
         <dc:Bounds x="1810" y="270" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0oll0vl_di" bpmnElement="Activity_1elg6j7" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
+      <bpmndi:BPMNShape id="Activity_0oll0vl_di" bpmnElement="Activity_1elg6j7">
         <dc:Bounds x="2120" y="270" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1lste0y_di" bpmnElement="Activity_0iyaxc5">
@@ -613,10 +698,16 @@
       <bpmndi:BPMNShape id="Activity_0bmn420_di" bpmnElement="Activity_1us9vw0">
         <dc:Bounds x="3560" y="1430" width="100" height="80" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_19z8k7m_di" bpmnElement="DataObjectReference_19z8k7m">
+        <dc:Bounds x="1262" y="1385" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1250" y="1361" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1izmirw_di" bpmnElement="Event_1uaaw3i">
         <dc:Bounds x="3642" y="1492" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3618" y="1535" width="84" height="27" />
+          <dc:Bounds x="3668" y="1526" width="84" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_19h82hf_di" bpmnElement="Event_19h82hf">
@@ -730,7 +821,7 @@
         <di:waypoint x="3740" y="1240" />
         <di:waypoint x="3510" y="1240" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3739" y="1364" width="82" height="40" />
+          <dc:Bounds x="3747" y="1413" width="67" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_041cmxg_di" bpmnElement="Flow_041cmxg">
@@ -804,9 +895,22 @@
         <di:waypoint x="2170" y="270" />
         <di:waypoint x="2170" y="215" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_06k3q1i_di" bpmnElement="Flow_06k3q1i">
-        <di:waypoint x="1210" y="1550" />
+      <bpmndi:BPMNEdge id="Flow_to_register_di" bpmnElement="Flow_to_register">
+        <di:waypoint x="1185" y="1510" />
+        <di:waypoint x="1185" y="1470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_register_loop_di" bpmnElement="Flow_register_loop">
+        <di:waypoint x="1135" y="1470" />
+        <di:waypoint x="1135" y="1510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_deadline_passed_di" bpmnElement="Flow_deadline_passed">
+        <di:waypoint x="1228" y="1590" />
+        <di:waypoint x="1280" y="1590" />
+        <di:waypoint x="1280" y="1550" />
         <di:waypoint x="1325" y="1550" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1239" y="1593" width="82" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0z2b2i9_di" bpmnElement="Flow_0z2b2i9">
         <di:waypoint x="970" y="1550" />
@@ -826,6 +930,16 @@
       <bpmndi:BPMNEdge id="Flow_0cqkaaj_di" bpmnElement="Flow_0cqkaaj">
         <di:waypoint x="3660" y="1470" />
         <di:waypoint x="3715" y="1470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_offer_timeout_di" bpmnElement="Flow_offer_timeout">
+        <di:waypoint x="3660" y="1528" />
+        <di:waypoint x="3660" y="1560" />
+        <di:waypoint x="3380" y="1560" />
+        <di:waypoint x="3380" y="1260" />
+        <di:waypoint x="3410" y="1260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3501" y="1563" width="78" height="27" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1byvw37_di" bpmnElement="Flow_1byvw37">
         <di:waypoint x="3510" y="1470" />
@@ -869,10 +983,6 @@
         <dc:Bounds x="132" y="1710" width="4018" height="60" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="TextAnnotation_1cxv8vd_di" bpmnElement="TextAnnotation_1cxv8vd">
-        <dc:Bounds x="470" y="110" width="105" height="43" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="DataInputAssociation_1lbge9w_di" bpmnElement="DataInputAssociation_1lbge9w">
         <di:waypoint x="2291" y="345" />
         <di:waypoint x="2311" y="1200" />
@@ -882,12 +992,12 @@
         <di:waypoint x="3910" y="1555" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_1j217ww_di" bpmnElement="DataInputAssociation_1j217ww">
-        <di:waypoint x="1198" y="1419" />
-        <di:waypoint x="1440" y="1271" />
+        <di:waypoint x="1298" y="1395" />
+        <di:waypoint x="1444" y="1277" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0uidc54_di" bpmnElement="DataOutputAssociation_0uidc54">
-        <di:waypoint x="1169" y="1510" />
-        <di:waypoint x="1181" y="1455" />
+        <di:waypoint x="1196" y="1510" />
+        <di:waypoint x="1264" y="1435" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_17ejucq_di" bpmnElement="DataOutputAssociation_17ejucq">
         <di:waypoint x="2220" y="316" />
@@ -924,10 +1034,6 @@
       <bpmndi:BPMNEdge id="Flow_09ggkm2_di" bpmnElement="Flow_09ggkm2">
         <di:waypoint x="2170" y="1840" />
         <di:waypoint x="2170" y="350" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Association_1bfxy4j_di" bpmnElement="Association_1bfxy4j">
-        <di:waypoint x="430" y="169" />
-        <di:waypoint x="470" y="151" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

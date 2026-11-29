@@ -1,14 +1,24 @@
 {
   "components": [
     {
-      "label": "I have completed first round interviews with the candidates",
+      "text": "## Candidate: {{candidate}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_cand_name",
+        "columns": null
+      },
+      "id": "Field_cand_name"
+    },
+    {
+      "label": "I have completed the first round interview with this candidate",
       "type": "checkbox",
       "layout": {
-        "row": "Row_0z8f9jr",
+        "row": "Row_cand_check",
         "columns": null
       },
       "id": "Field_1lppbl0",
-      "key": "candidates_interviewed_1"
+      "key": "candidates_interviewed_1",
+      "defaultValue": false
     }
   ],
   "type": "default",

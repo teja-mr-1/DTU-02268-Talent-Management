@@ -7,6 +7,10 @@ import dk.dtu.applications.flink.ApplicationSource;
 import dk.dtu.applications.flink.AssignmentWorkload;
 import dk.dtu.applications.flink.DuplicateApplications;
 import dk.dtu.applications.model.Application;
+import dk.dtu.applications.model.HiringRequested;
+import dk.dtu.applications.model.OfferResponse;
+import dk.dtu.applications.model.OutgoingMessage;
+import dk.dtu.applications.model.PublishMessage;
 import dk.dtu.applications.model.Distribution;
 import dk.dtu.applications.model.EventType;
 import dk.dtu.applications.model.PendingApplicationsViewed;
@@ -24,10 +28,17 @@ import org.apache.flink.configuration.ExternalizedCheckpointRetention;
 import org.apache.flink.configuration.RestartStrategyOptions;
 import java.time.Duration;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ApplicationJob {
+    static final String FULL_PROFESSOR = "Full professor";
+    /** Applications are buffered briefly so none are lost while "Collect applications" loops. */
+    static final long APPLICATION_TTL_MILLIS = Duration.ofMinutes(1).toMillis();
+
     public static StreamExecutionEnvironment create(String inboxId, Sink<ApplicationReceived> applicationSink,
-            ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink) {
+            ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink, Sink<HiringRequested> hiringSink,
+            Sink<PublishMessage> messageSink, Sink<OutgoingMessage> outgoingSink) {
         Configuration config = new Configuration();
         config.set(CoreOptions.DEFAULT_PARALLELISM, 1);
         config.set(CoreOptions.CLASSLOADER_RESOLVE_ORDER, "parent-first");
@@ -48,7 +59,14 @@ public class ApplicationJob {
             .process(new DuplicateApplications()).name("Application duplicate check").uid("application-duplicate-check")
             .keyBy(value -> "all-applications")
             .process(new RollingHour(inboxId)).name("Rolling hour threshold").uid("rolling-hour");
-        outcomes.sinkTo(applicationSink).name("Start application process").uid("camunda-start");
+        // Full professor applications feed the running hiring process; others start application-received.
+        outcomes.filter(received -> !FULL_PROFESSOR.equals(received.application.position))
+            .name("Other positions").uid("other-positions")
+            .sinkTo(applicationSink).name("Start application process").uid("camunda-start");
+        outcomes.filter(received -> FULL_PROFESSOR.equals(received.application.position))
+            .name("Full professor applications").uid("full-professor-applications")
+            .map(ApplicationJob::applicationMessage).name("To application message").uid("application-message")
+            .sinkTo(messageSink).name("Publish application").uid("camunda-application-message");
         outcomes.getSideOutput(RollingHour.SCALE_UP)
             .sinkTo(scaleUpSink.forInbox(inboxId)).name("Start scale-up process").uid("camunda-scale-up");
 
@@ -65,7 +83,36 @@ public class ApplicationJob {
             .keyBy(view -> view.simulationId)
             .process(new QueueViewDelay()).name("Log queue view delay").uid("queue-view-delay");
 
+        execution.fromSource(new ApplicationSource<>(inboxId, EventType.HIRING_REQUESTED, HiringRequested.class),
+                WatermarkStrategy.noWatermarks(), "Hiring requests")
+            .uid("hiring-requests")
+            .sinkTo(hiringSink).name("Start hiring process").uid("camunda-hiring-start");
+
+        execution.fromSource(new ApplicationSource<>(inboxId, EventType.OFFER_RESPONSE, OfferResponse.class),
+                WatermarkStrategy.noWatermarks(), "Offer responses")
+            .uid("offer-responses")
+            .map(ApplicationJob::offerMessage).name("To offer message").uid("offer-message")
+            .sinkTo(messageSink).name("Publish offer response").uid("camunda-offer-message");
+
+        execution.fromSource(new ApplicationSource<>(inboxId, EventType.OUTGOING_MESSAGE, OutgoingMessage.class),
+                WatermarkStrategy.noWatermarks(), "Send task jobs")
+            .uid("send-task-jobs")
+            .sinkTo(outgoingSink).name("Deliver send task message").uid("camunda-send-task");
+
         return execution;
+    }
+
+    // HashMap, not Map.of: Flink copies records with Kryo, which cannot rebuild immutable maps.
+    static PublishMessage applicationMessage(ApplicationReceived received) {
+        Application application = received.application;
+        return new PublishMessage("application_received", FULL_PROFESSOR, application.applicationId,
+            APPLICATION_TTL_MILLIS, new HashMap<>(Map.of("applicant", application.name, "applicationId", application.applicationId)));
+    }
+
+    /** TTL 0: a response only counts while the process is waiting for it. */
+    static PublishMessage offerMessage(OfferResponse response) {
+        return new PublishMessage("offer_response", response.hiringId, null, 0,
+            new HashMap<>(Map.of("offer_accepted", response.accepted, "offer_respondent", response.candidate)));
     }
 
 }

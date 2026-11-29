@@ -2,13 +2,42 @@
   "components": [
     {
       "label": "Feedback on candidates",
-      "type": "textarea",
+      "type": "dynamiclist",
       "layout": {
         "row": "Row_169xi4j",
         "columns": null
       },
       "id": "Field_07rwz51",
-      "key": "external_committee_feedback"
+      "path": "applicant_feedback",
+      "isRepeating": true,
+      "allowAddRemove": false,
+      "showOutline": true,
+      "components": [
+        {
+          "label": "Applicant",
+          "type": "textfield",
+          "readonly": true,
+          "layout": {
+            "row": "Row_fb_applicant",
+            "columns": null
+          },
+          "id": "Field_fb_applicant",
+          "key": "applicant"
+        },
+        {
+          "label": "Feedback",
+          "type": "textarea",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "row": "Row_fb_text",
+            "columns": null
+          },
+          "id": "Field_fb_text",
+          "key": "feedback"
+        }
+      ]
     }
   ],
   "type": "default",

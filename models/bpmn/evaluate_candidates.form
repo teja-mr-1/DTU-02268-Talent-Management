@@ -1,14 +1,24 @@
 {
   "components": [
     {
-      "label": "I have visited the candidate's lectures and evaluated their teaching performance",
+      "text": "## Candidate: {{candidate}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_cand_name",
+        "columns": null
+      },
+      "id": "Field_cand_name"
+    },
+    {
+      "label": "I have visited this candidate's lecture and evaluated their teaching performance",
       "type": "checkbox",
       "layout": {
-        "row": "Row_0qvd6t5",
+        "row": "Row_cand_check",
         "columns": null
       },
       "id": "Field_0wegy6c",
-      "key": "candidates_evaluated"
+      "key": "candidates_evaluated",
+      "defaultValue": false
     }
   ],
   "type": "default",

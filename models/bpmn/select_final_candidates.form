@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "text": "## Applicants\n{{#loop selected_applicants}}\n* {{this}}\n{{/loop}}\n\n## Feedback from external commitee\n{{external_committee_feedback}}\n",
+      "text": "## Applicants\n{{#loop selected_applicants}}\n* {{this}}\n{{/loop}}\n\n## Feedback from external committee\n{{#loop external_committee_feedback}}\n**{{applicant}}**: {{feedback}}\n\n{{/loop}}\n",
       "type": "text",
       "layout": {
         "row": "Row_122v2au",

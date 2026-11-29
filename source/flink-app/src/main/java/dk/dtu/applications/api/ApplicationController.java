@@ -49,7 +49,7 @@ final class ApplicationController {
 
     record Submission(
         @NotBlank @Size(max = 160) String name,
-        @NotBlank @Pattern(regexp = "PhD student|Associate professor|Assistant professor") String position) {
+        @NotBlank @Pattern(regexp = "PhD student|Associate professor|Assistant professor|Full professor") String position) {
         Submission { if (name != null) name = name.strip(); }
     }
 }
