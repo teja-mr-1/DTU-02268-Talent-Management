@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "label": "I have visited the candidate's lectures and evaluated their teaching performance",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0qvd6t5",
+        "columns": null
+      },
+      "id": "Field_0wegy6c",
+      "key": "candidates_evaluated"
+    }
+  ],
+  "type": "default",
+  "id": "evaluate_candidates",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

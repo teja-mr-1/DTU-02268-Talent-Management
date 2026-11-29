@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "label": "Feedback on candidates",
+      "type": "textarea",
+      "layout": {
+        "row": "Row_169xi4j",
+        "columns": null
+      },
+      "id": "Field_07rwz51",
+      "key": "external_committee_feedback"
+    }
+  ],
+  "type": "default",
+  "id": "external_committee_feedback_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

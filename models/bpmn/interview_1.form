@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "label": "I have completed first round interviews with the candidates",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0z8f9jr",
+        "columns": null
+      },
+      "id": "Field_1lppbl0",
+      "key": "candidates_interviewed_1"
+    }
+  ],
+  "type": "default",
+  "id": "interview_1",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

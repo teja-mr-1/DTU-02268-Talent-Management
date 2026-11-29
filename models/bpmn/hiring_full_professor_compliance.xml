@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dcr:definitions xmlns:dcr="http://tk/schema/dcr" xmlns:dcrDi="http://tk/schema/dcrDi" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC">
+  <dcr:dcrGraph id="dcrGraph">
+    <dcr:event id="Event_1vberib" role="DTU HR" description="Employment contract issued" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_0i13y2g" role="DTU Compute Hiring Group" description="Made offer to most qualified candidate" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_0i4y3jz" role="Selected candidate" description="Accepted employment offer" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_19o6te4" role="DTU Dean" description="Reviewed final candidate selection" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_15wl5wr" role="DTU Compute Hiring Group" description="Selected final candidates for evaluation" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_015v4dv" type="condition" sourceRef="Event_15wl5wr" targetRef="Event_19o6te4" />
+    <dcr:event id="Event_1eb9mh0" role="External Committee" description="Provided feedback on selected applicants" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_13mwgyw" type="condition" sourceRef="Event_1eb9mh0" targetRef="Event_15wl5wr" />
+    <dcr:event id="Event_0jww1d1" role="DTU Compute Head of Department" description="Appointed external assessment committee" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_1hivoy5" type="condition" sourceRef="Event_0jww1d1" targetRef="Event_1eb9mh0" />
+    <dcr:event id="Event_01osmv6" role="DTU Head of Finance" description="Confirmed budget availability" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_01x0kgi" role="DTU Dean" description="Approved additional budget" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="Event_10gdf5p" role="DTU Dean" description="Approved request for hiring full professor" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_00jegew" type="condition" sourceRef="Event_10gdf5p" targetRef="Event_0jww1d1" />
+    <dcr:relation id="Relation_1wgs12r" type="exclude" sourceRef="Event_0jww1d1" targetRef="Event_0jww1d1" />
+    <dcr:relation id="Relation_0nfyxmn" type="exclude" sourceRef="Event_15wl5wr" targetRef="Event_15wl5wr" />
+    <dcr:event id="Event_1q6710h" role="DTU Head of Finance" description="Couldn&#39;t find budget for position" included="true" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_1cepwww" type="include" sourceRef="Event_1q6710h" targetRef="Event_01x0kgi" />
+    <dcr:relation id="Relation_02uecvm" type="condition" sourceRef="Event_01osmv6" targetRef="Event_0jww1d1" />
+    <dcr:relation id="Relation_1di7uk0" type="exclude" sourceRef="Event_01osmv6" targetRef="Event_1q6710h" />
+    <dcr:relation id="Relation_06p5m7t" type="exclude" sourceRef="Event_1q6710h" targetRef="Event_01osmv6" />
+    <dcr:relation id="Relation_0fgcrsf" type="condition" sourceRef="Event_01x0kgi" targetRef="Event_0jww1d1" />
+    <dcr:nesting id="Nesting_1rb7qze" role="Final Candidate Evaluations">
+      <dcr:event id="Event_1818d7e" role="DTU Compute Hiring Group" description="Evaluated teaching performance of all final candidates" included="true" executed="false" pending="false" enabled="false" />
+      <dcr:event id="Event_1bdui4f" role="DTU Compute Hiring Group" description="Completed first round interviews with all final candidates" included="true" executed="false" pending="false" enabled="false" />
+      <dcr:event id="Event_0k5cvpr" role="DTU Compute Hiring Group" description="Completed second round interview with all final candidates" included="true" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_07p4gqq" type="exclude" sourceRef="Event_1818d7e" targetRef="Event_1818d7e" />
+      <dcr:relation id="Relation_0rzagmo" type="exclude" sourceRef="Event_1bdui4f" targetRef="Event_1bdui4f" />
+      <dcr:relation id="Relation_17qtgj0" type="exclude" sourceRef="Event_0k5cvpr" targetRef="Event_0k5cvpr" />
+    </dcr:nesting>
+    <dcr:relation id="Relation_1tq8q5f" type="condition" sourceRef="Event_19o6te4" targetRef="Nesting_1rb7qze" />
+    <dcr:relation id="Relation_0rfcnkl" type="response" sourceRef="Nesting_1rb7qze" targetRef="Event_0i13y2g" />
+    <dcr:relation id="Relation_1cz25cp" type="include" sourceRef="Event_0i4y3jz" targetRef="Event_1vberib" />
+    <dcr:relation id="Relation_1s3mbbt" type="response" sourceRef="Event_0jww1d1" targetRef="Event_1eb9mh0" />
+    <dcr:relation id="Relation_0oc9w6d" type="response" sourceRef="Event_15wl5wr" targetRef="Event_19o6te4" />
+    <dcr:relation id="Relation_1w1efy4" type="response" sourceRef="Event_19o6te4" targetRef="Nesting_1rb7qze" />
+    <dcr:relation id="Relation_12bi48y" type="condition" sourceRef="Nesting_1rb7qze" targetRef="Event_0i13y2g" />
+    <dcr:relation id="Relation_1315dai" type="response" sourceRef="Event_1eb9mh0" targetRef="Event_15wl5wr" />
+    <dcr:relation id="Relation_17nwny8" type="exclude" sourceRef="Event_1vberib" targetRef="Event_1vberib" />
+    <dcr:event id="Event_15a76nt" role="Selected candidate" description="Rejected offer/did not respond" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_1isqqkf" type="include" sourceRef="Event_0i13y2g" targetRef="Event_0i4y3jz" />
+    <dcr:relation id="Relation_0ln2stc" type="include" sourceRef="Event_0i13y2g" targetRef="Event_15a76nt" />
+    <dcr:relation id="Relation_1kwr664" type="exclude" sourceRef="Event_0i4y3jz" targetRef="Event_15a76nt" />
+    <dcr:relation id="Relation_0muxmk1" type="exclude" sourceRef="Event_15a76nt" targetRef="Event_0i4y3jz" />
+    <dcr:relation id="Relation_1q8mhbr" type="exclude" sourceRef="Event_0i4y3jz" targetRef="Event_0i13y2g" />
+    <dcr:relation id="Relation_1rtyn8q" type="response" sourceRef="Event_0i4y3jz" targetRef="Event_1vberib" />
+    <dcr:relation id="Relation_1jk8i39" type="exclude" sourceRef="Event_0i13y2g" targetRef="Event_0i13y2g" />
+    <dcr:relation id="Relation_0m5l5ov" type="include" sourceRef="Event_15a76nt" targetRef="Event_0i13y2g" />
+    <dcr:relation id="Relation_13r5l3r" type="exclude" sourceRef="Event_15a76nt" targetRef="Event_15a76nt" />
+    <dcr:relation id="Relation_0hax3jp" type="exclude" sourceRef="Event_0i4y3jz" targetRef="Event_0i4y3jz" />
+  </dcr:dcrGraph>
+  <dcrDi:dcrRootBoard id="RootBoard">
+    <dcrDi:dcrPlane id="Plane" boardElement="dcrGraph">
+      <dcrDi:relation id="Relation_13r5l3r_di" boardElement="Relation_13r5l3r">
+        <dcrDi:waypoint x="920" y="905" />
+        <dcrDi:waypoint x="920" y="930" />
+        <dcrDi:waypoint x="970" y="930" />
+        <dcrDi:waypoint x="970" y="890" />
+        <dcrDi:waypoint x="940" y="890" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0m5l5ov_di" boardElement="Relation_0m5l5ov">
+        <dcrDi:waypoint x="810" y="800" />
+        <dcrDi:waypoint x="780" y="800" />
+        <dcrDi:waypoint x="780" y="700" />
+        <dcrDi:waypoint x="740" y="700" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1jk8i39_di" boardElement="Relation_1jk8i39">
+        <dcrDi:waypoint x="630" y="750" />
+        <dcrDi:waypoint x="630" y="770" />
+        <dcrDi:waypoint x="580" y="770" />
+        <dcrDi:waypoint x="580" y="730" />
+        <dcrDi:waypoint x="610" y="730" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1rtyn8q_di" boardElement="Relation_1rtyn8q">
+        <dcrDi:waypoint x="510" y="905" />
+        <dcrDi:waypoint x="510" y="990" />
+        <dcrDi:waypoint x="620" y="990" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1q8mhbr_di" boardElement="Relation_1q8mhbr">
+        <dcrDi:waypoint x="560" y="800" />
+        <dcrDi:waypoint x="675" y="800" />
+        <dcrDi:waypoint x="675" y="750" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0muxmk1_di" boardElement="Relation_0muxmk1">
+        <dcrDi:waypoint x="810" y="830" />
+        <dcrDi:waypoint x="560" y="830" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1kwr664_di" boardElement="Relation_1kwr664">
+        <dcrDi:waypoint x="560" y="860" />
+        <dcrDi:waypoint x="810" y="860" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0ln2stc_di" boardElement="Relation_0ln2stc">
+        <dcrDi:waypoint x="740" y="675" />
+        <dcrDi:waypoint x="875" y="675" />
+        <dcrDi:waypoint x="875" y="755" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1isqqkf_di" boardElement="Relation_1isqqkf">
+        <dcrDi:waypoint x="610" y="675" />
+        <dcrDi:waypoint x="495" y="675" />
+        <dcrDi:waypoint x="495" y="755" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_17nwny8_di" boardElement="Relation_17nwny8">
+        <dcrDi:waypoint x="640" y="1090" />
+        <dcrDi:waypoint x="640" y="1110" />
+        <dcrDi:waypoint x="590" y="1110" />
+        <dcrDi:waypoint x="590" y="1070" />
+        <dcrDi:waypoint x="620" y="1070" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1315dai_di" boardElement="Relation_1315dai">
+        <dcrDi:waypoint x="840" y="-220" />
+        <dcrDi:waypoint x="810" y="-220" />
+        <dcrDi:waypoint x="810" y="-130" />
+        <dcrDi:waypoint x="740" y="-130" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_12bi48y_di" boardElement="Relation_12bi48y">
+        <dcrDi:waypoint x="660" y="520" />
+        <dcrDi:waypoint x="660" y="600" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1w1efy4_di" boardElement="Relation_1w1efy4">
+        <dcrDi:waypoint x="690" y="150" />
+        <dcrDi:waypoint x="690" y="240" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0oc9w6d_di" boardElement="Relation_0oc9w6d">
+        <dcrDi:waypoint x="690" y="-70" />
+        <dcrDi:waypoint x="690" y="0" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1s3mbbt_di" boardElement="Relation_1s3mbbt">
+        <dcrDi:waypoint x="740" y="-375" />
+        <dcrDi:waypoint x="810" y="-375" />
+        <dcrDi:waypoint x="810" y="-310" />
+        <dcrDi:waypoint x="840" y="-310" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1cz25cp_di" boardElement="Relation_1cz25cp">
+        <dcrDi:waypoint x="480" y="905" />
+        <dcrDi:waypoint x="480" y="1015" />
+        <dcrDi:waypoint x="620" y="1015" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0rfcnkl_di" boardElement="Relation_0rfcnkl">
+        <dcrDi:waypoint x="690" y="520" />
+        <dcrDi:waypoint x="690" y="600" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1tq8q5f_di" boardElement="Relation_1tq8q5f">
+        <dcrDi:waypoint x="660" y="150" />
+        <dcrDi:waypoint x="660" y="240" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0fgcrsf_di" boardElement="Relation_0fgcrsf">
+        <dcrDi:waypoint x="475" y="-560" />
+        <dcrDi:waypoint x="475" y="-410" />
+        <dcrDi:waypoint x="610" y="-410" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_06p5m7t_di" boardElement="Relation_06p5m7t">
+        <dcrDi:waypoint x="410" y="-880" />
+        <dcrDi:waypoint x="330" y="-880" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1di7uk0_di" boardElement="Relation_1di7uk0">
+        <dcrDi:waypoint x="330" y="-850" />
+        <dcrDi:waypoint x="410" y="-850" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_02uecvm_di" boardElement="Relation_02uecvm">
+        <dcrDi:waypoint x="265" y="-790" />
+        <dcrDi:waypoint x="265" y="-375" />
+        <dcrDi:waypoint x="610" y="-375" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1cepwww_di" boardElement="Relation_1cepwww">
+        <dcrDi:waypoint x="475" y="-790" />
+        <dcrDi:waypoint x="475" y="-710" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0nfyxmn_di" boardElement="Relation_0nfyxmn">
+        <dcrDi:waypoint x="630" y="-70" />
+        <dcrDi:waypoint x="630" y="-40" />
+        <dcrDi:waypoint x="580" y="-40" />
+        <dcrDi:waypoint x="580" y="-90" />
+        <dcrDi:waypoint x="610" y="-90" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1wgs12r_di" boardElement="Relation_1wgs12r">
+        <dcrDi:waypoint x="630" y="-300" />
+        <dcrDi:waypoint x="630" y="-280" />
+        <dcrDi:waypoint x="580" y="-280" />
+        <dcrDi:waypoint x="580" y="-330" />
+        <dcrDi:waypoint x="610" y="-330" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_00jegew_di" boardElement="Relation_00jegew">
+        <dcrDi:waypoint x="675" y="-560" />
+        <dcrDi:waypoint x="675" y="-450" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_1hivoy5_di" boardElement="Relation_1hivoy5">
+        <dcrDi:waypoint x="740" y="-350" />
+        <dcrDi:waypoint x="790" y="-350" />
+        <dcrDi:waypoint x="790" y="-280" />
+        <dcrDi:waypoint x="840" y="-280" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_13mwgyw_di" boardElement="Relation_13mwgyw">
+        <dcrDi:waypoint x="840" y="-250" />
+        <dcrDi:waypoint x="790" y="-250" />
+        <dcrDi:waypoint x="790" y="-160" />
+        <dcrDi:waypoint x="740" y="-160" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_015v4dv_di" boardElement="Relation_015v4dv">
+        <dcrDi:waypoint x="660" y="-70" />
+        <dcrDi:waypoint x="660" y="0" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0hax3jp_di" boardElement="Relation_0hax3jp">
+        <dcrDi:waypoint x="450" y="905" />
+        <dcrDi:waypoint x="450" y="930" />
+        <dcrDi:waypoint x="400" y="930" />
+        <dcrDi:waypoint x="400" y="890" />
+        <dcrDi:waypoint x="430" y="890" />
+      </dcrDi:relation>
+      <dcrDi:dcrShape id="Event_1vberib_di" boardElement="Event_1vberib">
+        <dc:Bounds x="620" y="940" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_0i13y2g_di" boardElement="Event_0i13y2g">
+        <dc:Bounds x="610" y="600" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_0i4y3jz_di" boardElement="Event_0i4y3jz">
+        <dc:Bounds x="430" y="755" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_19o6te4_di" boardElement="Event_19o6te4">
+        <dc:Bounds x="610" y="0" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_15wl5wr_di" boardElement="Event_15wl5wr">
+        <dc:Bounds x="610" y="-220" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_1eb9mh0_di" boardElement="Event_1eb9mh0">
+        <dc:Bounds x="840" y="-340" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_0jww1d1_di" boardElement="Event_0jww1d1">
+        <dc:Bounds x="610" y="-450" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_01osmv6_di" boardElement="Event_01osmv6">
+        <dc:Bounds x="200" y="-940" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_01x0kgi_di" boardElement="Event_01x0kgi">
+        <dc:Bounds x="410" y="-710" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_10gdf5p_di" boardElement="Event_10gdf5p">
+        <dc:Bounds x="610" y="-710" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_1q6710h_di" boardElement="Event_1q6710h">
+        <dc:Bounds x="410" y="-940" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Nesting_1rb7qze_di" boardElement="Nesting_1rb7qze">
+        <dc:Bounds x="380" y="240" width="590" height="280" />
+      </dcrDi:dcrShape>
+      <dcrDi:relation id="Relation_17qtgj0_di" boardElement="Relation_17qtgj0">
+        <dcrDi:waypoint x="855" y="465" />
+        <dcrDi:waypoint x="855" y="485" />
+        <dcrDi:waypoint x="770" y="485" />
+        <dcrDi:waypoint x="770" y="390" />
+        <dcrDi:waypoint x="790" y="390" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0rzagmo_di" boardElement="Relation_0rzagmo">
+        <dcrDi:waypoint x="675" y="465" />
+        <dcrDi:waypoint x="675" y="485" />
+        <dcrDi:waypoint x="590" y="485" />
+        <dcrDi:waypoint x="590" y="390" />
+        <dcrDi:waypoint x="610" y="390" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_07p4gqq_di" boardElement="Relation_07p4gqq">
+        <dcrDi:waypoint x="495" y="465" />
+        <dcrDi:waypoint x="495" y="485" />
+        <dcrDi:waypoint x="410" y="485" />
+        <dcrDi:waypoint x="410" y="390" />
+        <dcrDi:waypoint x="430" y="390" />
+      </dcrDi:relation>
+      <dcrDi:dcrShape id="Event_1818d7e_di" boardElement="Event_1818d7e">
+        <dc:Bounds x="430" y="315" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_1bdui4f_di" boardElement="Event_1bdui4f">
+        <dc:Bounds x="610" y="315" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_0k5cvpr_di" boardElement="Event_0k5cvpr">
+        <dc:Bounds x="790" y="315" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="Event_15a76nt_di" boardElement="Event_15a76nt">
+        <dc:Bounds x="810" y="755" width="130" height="150" />
+      </dcrDi:dcrShape>
+    </dcrDi:dcrPlane>
+  </dcrDi:dcrRootBoard>
+</dcr:definitions>
