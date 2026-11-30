@@ -103,7 +103,7 @@ through the applications service:
 - **Conformance trace:** each instance builds its own DCR trace in process variable `dcr_trace`
   (`[{activity, role, timestamp}]`, initialised at the start event). Key elements append to it in their
   output mappings, using the exact `description`/`role` of an event in
-  `models/bpmn/hiring_full_professor_compliance.xml`. Multi-instance tasks log through the throw event
+  `models/dcr/hiring_full_professor_compliance.xml`. Multi-instance tasks log through the throw event
   that follows them, so the event is logged once rather than once per candidate. Because an output mapping
   stops Zeebe from merging a task's own variables automatically, those tasks also map their form/message
   variables explicitly. Both end paths run "Submit trace for conformance check" (job type `check-conformance`):

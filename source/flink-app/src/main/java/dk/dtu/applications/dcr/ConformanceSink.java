@@ -24,7 +24,7 @@ import java.util.Map;
  */
 public final class ConformanceSink implements Sink<TraceSubmission> {
     private static final Logger log = LoggerFactory.getLogger(ConformanceSink.class);
-    static final String DEFAULT_MODEL = "../../models/bpmn/hiring_full_professor_compliance.xml";
+    static final String DEFAULT_MODEL = "../../models/dcr/hiring_full_professor_compliance.xml";
     private final CamundaClientFactory factory;
 
     public ConformanceSink(CamundaClientFactory factory) { this.factory = factory; }

@@ -95,7 +95,7 @@ test("HTTP server serves /health and /check", async (t) => {
 });
 
 // The real hiring rules, with the activity/role pairs the full professor BPMN appends to dcr_trace.
-const HIRING_DCR = readFileSync(new URL("../../../models/bpmn/hiring_full_professor_compliance.xml", import.meta.url), "utf-8");
+const HIRING_DCR = readFileSync(new URL("../../../models/dcr/hiring_full_professor_compliance.xml", import.meta.url), "utf-8");
 const HG = "DTU Compute Hiring Group";
 const timed = (events) => events.map(([name, role], i) => [name, role, new Date(Date.UTC(2026, 0, 1 + i)).toISOString()]);
 const HIRING_HAPPY_PATH = [

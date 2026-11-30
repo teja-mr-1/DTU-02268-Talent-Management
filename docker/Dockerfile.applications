@@ -7,7 +7,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN mkdir -p /data/checkpoints && chown -R 10001:10001 /app /data
 COPY --from=build /build/build/install/applications/ /app/
-COPY models/bpmn/hiring_full_professor_compliance.xml /app/models/
+COPY models/dcr/hiring_full_professor_compliance.xml /app/models/
 ENV HIRING_DCR_MODEL=/app/models/hiring_full_professor_compliance.xml
 ENV CHECKPOINT_DIRECTORY=file:///data/checkpoints
 USER 10001:10001
