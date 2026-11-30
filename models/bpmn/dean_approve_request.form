@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "label": "Approve hiring of full professor for DTU Compute?",
+      "values": [
+        {
+          "label": "Approve",
+          "value": "yes"
+        },
+        {
+          "label": "Reject",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1l2fgu0",
+        "columns": null
+      },
+      "id": "Field_02fn0gm",
+      "key": "dean_approval"
+    }
+  ],
+  "type": "default",
+  "id": "dean_approval_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

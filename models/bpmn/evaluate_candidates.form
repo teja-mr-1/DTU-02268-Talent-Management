@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "text": "## Candidate: {{candidate}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_cand_name",
+        "columns": null
+      },
+      "id": "Field_cand_name"
+    },
+    {
+      "label": "I have visited this candidate's lecture and evaluated their teaching performance",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_cand_check",
+        "columns": null
+      },
+      "id": "Field_0wegy6c",
+      "key": "candidates_evaluated",
+      "defaultValue": false
+    }
+  ],
+  "type": "default",
+  "id": "evaluate_candidates",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

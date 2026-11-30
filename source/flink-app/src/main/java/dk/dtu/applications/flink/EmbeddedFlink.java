@@ -5,7 +5,13 @@ import org.slf4j.LoggerFactory;
 
 import dk.dtu.applications.ApplicationJob;
 import dk.dtu.applications.camunda.ApplicationReceivedSink;
+import dk.dtu.applications.camunda.CandidateMailbox;
+import dk.dtu.applications.camunda.HiringStartSink;
+import dk.dtu.applications.camunda.MessagePublishSink;
+import dk.dtu.applications.camunda.OutgoingMessageSink;
+import dk.dtu.applications.config.CamundaClientFactory;
 import dk.dtu.applications.dcr.ScaleUpRequestedSink;
+import dk.dtu.applications.dcr.ConformanceSink;
 import dk.dtu.applications.dcr.DistributionSink;
 import jakarta.annotation.PreDestroy;
 import org.apache.flink.core.execution.JobClient;
@@ -26,24 +32,35 @@ final class EmbeddedFlink implements ApplicationRunner {
     private final ApplicationReceivedSink applicationSink;
     private final ScaleUpRequestedSink scaleUpSink;
     private final DistributionSink distributionSink;
+    private final HiringStartSink hiringSink;
+    private final MessagePublishSink messageSink;
+    private final CamundaClientFactory camunda;
+    private final CandidateMailbox mailbox;
     private String inboxId;
     private StreamExecutionEnvironment execution;
     private JobClient job;
     private volatile boolean stopping;
 
     EmbeddedFlink(ApplicationInbox inbox, ApplicationContext context, ApplicationReceivedSink applicationSink,
-            ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink) {
+            ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink, HiringStartSink hiringSink,
+            MessagePublishSink messageSink, CamundaClientFactory camunda, CandidateMailbox mailbox) {
         this.inbox = inbox;
         this.context = context;
         this.applicationSink = applicationSink;
         this.scaleUpSink = scaleUpSink;
         this.distributionSink = distributionSink;
+        this.hiringSink = hiringSink;
+        this.messageSink = messageSink;
+        this.camunda = camunda;
+        this.mailbox = mailbox;
     }
 
     @Override public void run(ApplicationArguments args) throws Exception {
         log.info("Starting embedded Flink job");
         inboxId = FlinkRegistry.register(inbox, scaleUpSink.state());
-        execution = ApplicationJob.create(inboxId, applicationSink, scaleUpSink, distributionSink);
+        FlinkRegistry.registerMailbox(inboxId, mailbox);
+        execution = ApplicationJob.create(inboxId, applicationSink, scaleUpSink, distributionSink,
+            hiringSink, messageSink, new OutgoingMessageSink(camunda, inboxId), new ConformanceSink(camunda));
         job = execution.executeAsync("Talent application intake");
         log.info("Embedded Flink job submitted jobId={}", job.getJobID());
         job.getJobExecutionResult().whenComplete((result, failure) -> {

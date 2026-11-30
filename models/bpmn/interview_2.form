@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "text": "## Candidate: {{candidate}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_cand_name",
+        "columns": null
+      },
+      "id": "Field_cand_name"
+    },
+    {
+      "label": "I have completed the second round interview with this candidate",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_cand_check",
+        "columns": null
+      },
+      "id": "Field_0vlq4q0",
+      "key": "candidates_interviewed_2",
+      "defaultValue": false
+    }
+  ],
+  "type": "default",
+  "id": "interview_2",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

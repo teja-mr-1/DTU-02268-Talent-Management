@@ -76,3 +76,40 @@ Each XES event's `concept:name` and `role` attributes must match the DCR model's
 `description` and `role` attributes.
 
 Run tests with `cd source/conformance-service && npm test` and `cd source/flink-app && ./gradlew test`.
+
+## 7. Full professor hiring (Camunda + Flink messaging)
+
+`models/bpmn/P03_ASIS_Hiring_FullProfessor_G8.bpmn` (processes `hiring-full-professor` and
+`external-assessment`) is deployed with its forms by `deploy-processes`. All of its messages go
+through the applications service:
+
+- **Start:** an administrator opens `http://localhost:8090/admin.html` and sets the application
+  period (ISO duration, e.g. `P30D`, or `PT2M` for a demo). `POST /api/hiring` → Flink → Camunda
+  creates the instance with `hiring_id`, `position = "Full professor"` and `application_period`.
+  Applications do not start this process.
+- **Applications:** "Publish position posting" sets `application_deadline`. "Collect applications"
+  loops (receive task → "Register applicant") until the deadline timer fires. A "Full professor"
+  application from `/index.html` is published by Flink as message `application_received`
+  (correlation key `"Full professor"`, TTL 1 min to cover the loop). Other positions still start
+  `application-received`.
+- **Send tasks:** all use job type `send-message`. The service polls these jobs, Flink delivers them and
+  completes the job. Header `channel=candidate` puts a message in the candidate's mailbox
+  (`/candidate.html`, `GET /api/candidates/{name}/messages`). `channel=process` publishes the Camunda message
+  named in header `message` (`assessment_requested` starts `external-assessment`; `committee_feedback`
+  is correlated on `hiring_id`).
+- **Offer:** the candidate accepts or rejects on `/candidate.html` → `POST /api/offers/response` →
+  message `offer_response` (correlated on `hiring_id`, variable `offer_accepted`).
+
+- **Conformance trace:** each instance builds its own DCR trace in process variable `dcr_trace`
+  (`[{activity, role, timestamp}]`, initialised at the start event). Key elements append to it in their
+  output mappings, using the exact `description`/`role` of an event in
+  `models/dcr/hiring_full_professor_compliance.xml`. Multi-instance tasks log through the throw event
+  that follows them, so the event is logged once rather than once per candidate. Because an output mapping
+  stops Zeebe from merging a task's own variables automatically, those tasks also map their form/message
+  variables explicitly. Both end paths run "Submit trace for conformance check" (job type `check-conformance`):
+  Flink builds an XES log (trace `hiring-<hiring_id>`), checks it against the DCR model (`HIRING_DCR_MODEL`,
+  copied into the image) and completes the job with variable `conformance_result`
+  (`conformant`, `violating`, `details`, …).
+
+Mailbox contents live in memory and are lost on restart. Set `CAMUNDA_JOB_WORKER_ENABLED=false` to
+turn off the job worker.

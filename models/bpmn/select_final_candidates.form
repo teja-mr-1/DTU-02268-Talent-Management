@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "text": "## Applicants\n{{#loop selected_applicants}}\n* {{this}}\n{{/loop}}\n\n## Feedback from external committee\n{{#loop external_committee_feedback}}\n**{{applicant}}**: {{feedback}}\n\n{{/loop}}\n",
+      "type": "text",
+      "layout": {
+        "row": "Row_122v2au",
+        "columns": null
+      },
+      "id": "Field_1dpzyjn"
+    },
+    {
+      "label": "Select final candidates",
+      "type": "checklist",
+      "layout": {
+        "row": "Row_122v2au",
+        "columns": null
+      },
+      "id": "Field_0z1kcjv",
+      "key": "final_candidates",
+      "valuesKey": "selected_applicants"
+    }
+  ],
+  "type": "default",
+  "id": "select_final_candidates",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

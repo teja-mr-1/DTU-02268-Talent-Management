@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "text": "The following candidate has been determined to be the most qualified",
+      "type": "text",
+      "layout": {
+        "row": "Row_0wtub8n",
+        "columns": null
+      },
+      "id": "Field_0st7dbu"
+    },
+    {
+      "label": "Selected candidate",
+      "type": "radio",
+      "layout": {
+        "row": "Row_0c9997b",
+        "columns": null
+      },
+      "id": "Field_01l8mvf",
+      "key": "selected_candidate",
+      "valuesKey": "final_candidates"
+    }
+  ],
+  "type": "default",
+  "id": "most_qualified_candidate",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

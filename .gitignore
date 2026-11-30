@@ -37,3 +37,9 @@ source/flink-app/.gradle/
 source/conformance-service/node_modules/
 source/conformance-service/dist/
 source/conformance-service/src/dcr-engine/
+/pyflink-demo
+
+# Claude Code personal files
+CLAUDE.local.md
+.claude/settings.local.json
+/.claude
