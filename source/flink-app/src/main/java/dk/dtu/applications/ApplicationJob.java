@@ -11,6 +11,7 @@ import dk.dtu.applications.model.HiringRequested;
 import dk.dtu.applications.model.OfferResponse;
 import dk.dtu.applications.model.OutgoingMessage;
 import dk.dtu.applications.model.PublishMessage;
+import dk.dtu.applications.model.TraceSubmission;
 import dk.dtu.applications.model.Distribution;
 import dk.dtu.applications.model.EventType;
 import dk.dtu.applications.model.PendingApplicationsViewed;
@@ -38,7 +39,7 @@ public class ApplicationJob {
 
     public static StreamExecutionEnvironment create(String inboxId, Sink<ApplicationReceived> applicationSink,
             ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink, Sink<HiringRequested> hiringSink,
-            Sink<PublishMessage> messageSink, Sink<OutgoingMessage> outgoingSink) {
+            Sink<PublishMessage> messageSink, Sink<OutgoingMessage> outgoingSink, Sink<TraceSubmission> conformanceSink) {
         Configuration config = new Configuration();
         config.set(CoreOptions.DEFAULT_PARALLELISM, 1);
         config.set(CoreOptions.CLASSLOADER_RESOLVE_ORDER, "parent-first");
@@ -98,6 +99,12 @@ public class ApplicationJob {
                 WatermarkStrategy.noWatermarks(), "Send task jobs")
             .uid("send-task-jobs")
             .sinkTo(outgoingSink).name("Deliver send task message").uid("camunda-send-task");
+
+        // Each record carries one process instance's whole trace, so instances never share state.
+        execution.fromSource(new ApplicationSource<>(inboxId, EventType.TRACE_SUBMITTED, TraceSubmission.class),
+                WatermarkStrategy.noWatermarks(), "Trace submissions")
+            .uid("trace-submissions")
+            .sinkTo(conformanceSink).name("Check hiring trace conformance").uid("conformance-check");
 
         return execution;
     }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { checkConformance, createServer } from "../dist/server.js";
 
 const SAMPLE_DCR = `<?xml version="1.0" encoding="UTF-8"?>
@@ -91,4 +92,40 @@ test("HTTP server serves /health and /check", async (t) => {
   });
   assert.equal(res.status, 200);
   assert.equal((await res.json()).conformant, true);
+});
+
+// The real hiring rules, with the activity/role pairs the full professor BPMN appends to dcr_trace.
+const HIRING_DCR = readFileSync(new URL("../../../models/bpmn/hiring_full_professor_compliance.xml", import.meta.url), "utf-8");
+const HG = "DTU Compute Hiring Group";
+const timed = (events) => events.map(([name, role], i) => [name, role, new Date(Date.UTC(2026, 0, 1 + i)).toISOString()]);
+const HIRING_HAPPY_PATH = [
+  ["Approved request for hiring full professor", "DTU Dean"],
+  ["Couldn't find budget for position", "DTU Head of Finance"],
+  ["Approved additional budget", "DTU Dean"],
+  ["Appointed external assessment committee", "DTU Compute Head of Department"],
+  ["Provided feedback on selected applicants", "External Committee"],
+  ["Selected final candidates for evaluation", HG],
+  ["Reviewed final candidate selection", "DTU Dean"],
+  ["Evaluated teaching performance of all final candidates", HG],
+  ["Completed first round interviews with all final candidates", HG],
+  ["Completed second round interview with all final candidates", HG],
+  ["Made offer to most qualified candidate", HG],
+  ["Rejected offer/did not respond", "Selected candidate"],
+  ["Made offer to most qualified candidate", HG],
+  ["Accepted employment offer", "Selected candidate"],
+  ["Employment contract issued", "DTU HR"],
+];
+
+test("full professor hiring trace from the BPMN conforms to the hiring DCR model", () => {
+  const res = checkConformance({ modelXml: HIRING_DCR, logXml: xes("hiring-1", timed(HIRING_HAPPY_PATH)) });
+  assert.equal(res.conformant, true, res.details);
+  assert.equal(res.conforming, 1);
+});
+
+test("hiring trace that skips the committee or never issues the contract is flagged", () => {
+  const skipped = HIRING_HAPPY_PATH.filter(([name]) => name !== "Appointed external assessment committee");
+  assert.equal(checkConformance({ modelXml: HIRING_DCR, logXml: xes("hiring-2", timed(skipped)) }).conformant, false);
+
+  const noContract = HIRING_HAPPY_PATH.slice(0, -1);
+  assert.equal(checkConformance({ modelXml: HIRING_DCR, logXml: xes("hiring-3", timed(noContract)) }).conformant, false);
 });

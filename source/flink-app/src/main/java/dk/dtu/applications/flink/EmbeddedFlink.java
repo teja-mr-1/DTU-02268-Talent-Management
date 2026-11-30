@@ -11,6 +11,7 @@ import dk.dtu.applications.camunda.MessagePublishSink;
 import dk.dtu.applications.camunda.OutgoingMessageSink;
 import dk.dtu.applications.config.CamundaClientFactory;
 import dk.dtu.applications.dcr.ScaleUpRequestedSink;
+import dk.dtu.applications.dcr.ConformanceSink;
 import dk.dtu.applications.dcr.DistributionSink;
 import jakarta.annotation.PreDestroy;
 import org.apache.flink.core.execution.JobClient;
@@ -59,7 +60,7 @@ final class EmbeddedFlink implements ApplicationRunner {
         inboxId = FlinkRegistry.register(inbox, scaleUpSink.state());
         FlinkRegistry.registerMailbox(inboxId, mailbox);
         execution = ApplicationJob.create(inboxId, applicationSink, scaleUpSink, distributionSink,
-            hiringSink, messageSink, new OutgoingMessageSink(camunda, inboxId));
+            hiringSink, messageSink, new OutgoingMessageSink(camunda, inboxId), new ConformanceSink(camunda));
         job = execution.executeAsync("Talent application intake");
         log.info("Embedded Flink job submitted jobId={}", job.getJobID());
         job.getJobExecutionResult().whenComplete((result, failure) -> {

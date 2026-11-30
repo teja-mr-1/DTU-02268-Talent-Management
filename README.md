@@ -100,5 +100,16 @@ through the applications service:
 - **Offer:** the candidate accepts or rejects on `/candidate.html` → `POST /api/offers/response` →
   message `offer_response` (correlated on `hiring_id`, variable `offer_accepted`).
 
+- **Conformance trace:** each instance builds its own DCR trace in process variable `dcr_trace`
+  (`[{activity, role, timestamp}]`, initialised at the start event). Key elements append to it in their
+  output mappings, using the exact `description`/`role` of an event in
+  `models/bpmn/hiring_full_professor_compliance.xml`. Multi-instance tasks log through the throw event
+  that follows them, so the event is logged once rather than once per candidate. Because an output mapping
+  stops Zeebe from merging a task's own variables automatically, those tasks also map their form/message
+  variables explicitly. Both end paths run "Submit trace for conformance check" (job type `check-conformance`):
+  Flink builds an XES log (trace `hiring-<hiring_id>`), checks it against the DCR model (`HIRING_DCR_MODEL`,
+  copied into the image) and completes the job with variable `conformance_result`
+  (`conformant`, `violating`, `details`, …).
+
 Mailbox contents live in memory and are lost on restart. Set `CAMUNDA_JOB_WORKER_ENABLED=false` to
 turn off the job worker.

@@ -28,7 +28,7 @@ public class ConformanceChecker {
         this(Settings.value("CONFORMANCE_SERVICE_URL", "http://127.0.0.1:8091"), Duration.ofSeconds(30));
     }
 
-    ConformanceChecker(String serviceUrl, Duration timeout) {
+    public ConformanceChecker(String serviceUrl, Duration timeout) {
         this.serviceUrl = serviceUrl;
         this.timeout = timeout;
     }

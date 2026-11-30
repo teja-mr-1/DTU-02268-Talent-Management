@@ -6,7 +6,8 @@ public enum EventType {
     PENDING_APPLICATIONS_VIEWED(PendingApplicationsViewed.class),
     HIRING_REQUESTED(HiringRequested.class),
     OUTGOING_MESSAGE(OutgoingMessage.class),
-    OFFER_RESPONSE(OfferResponse.class);
+    OFFER_RESPONSE(OfferResponse.class),
+    TRACE_SUBMITTED(TraceSubmission.class);
 
     private final Class<?> payloadType;
     EventType(Class<?> payloadType) { this.payloadType = payloadType; }

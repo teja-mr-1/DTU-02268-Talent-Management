@@ -5,6 +5,7 @@ import dk.dtu.applications.camunda.HiringStartSink;
 import dk.dtu.applications.camunda.MessagePublishSink;
 import dk.dtu.applications.camunda.OutgoingMessageSink;
 import dk.dtu.applications.config.CamundaClientFactory;
+import dk.dtu.applications.dcr.ConformanceSink;
 import dk.dtu.applications.dcr.DcrClient;
 import dk.dtu.applications.dcr.DistributionSink;
 import dk.dtu.applications.dcr.ScaleUpProcessState;
@@ -22,10 +23,12 @@ class ApplicationJobTest {
         var dcr = new DcrClient("http://localhost", "", "", Duration.ofSeconds(1), Duration.ofSeconds(1));
         try (var execution = ApplicationJob.create("inbox", new ApplicationReceivedSink(camunda),
                 new ScaleUpRequestedSink(dcr, new ScaleUpProcessState()), new DistributionSink(dcr),
-                new HiringStartSink(camunda), new MessagePublishSink(camunda), new OutgoingMessageSink(camunda, "inbox"))) {
+                new HiringStartSink(camunda), new MessagePublishSink(camunda), new OutgoingMessageSink(camunda, "inbox"),
+                new ConformanceSink(camunda))) {
             String plan = execution.getExecutionPlan();
             assertTrue(plan.contains("Publish application"));
             assertTrue(plan.contains("Deliver send task message"));
+            assertTrue(plan.contains("Check hiring trace conformance"));
         }
     }
 
