@@ -1,0 +1,32 @@
+{
+  "components": [
+    {
+      "text": "## Final Candidates\n{{#loop final_candidates}}\n* {{this}}\n{{/loop}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_10twjzc",
+        "columns": null
+      },
+      "id": "Field_1ijbmfu"
+    },
+    {
+      "label": "Final candidates reviewed and approved",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_10twjzc",
+        "columns": null
+      },
+      "id": "Field_1u1fe29",
+      "key": "final_candidates_reviewed"
+    }
+  ],
+  "type": "default",
+  "id": "dean_review_final_candidates_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

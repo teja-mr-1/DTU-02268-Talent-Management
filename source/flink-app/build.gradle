@@ -14,6 +14,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.springframework:spring-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
     testImplementation 'org.apache.flink:flink-streaming-java:2.3.0:tests'
     testImplementation 'org.apache.flink:flink-runtime:2.3.0:tests'
@@ -23,7 +24,8 @@ dependencies {
 tasks.withType(JavaCompile).configureEach {
     options.release = 17
     options.encoding = 'UTF-8'
-    options.compilerArgs += ['-Xlint:deprecation', '-Werror']
+    // -parameters keeps parameter names for Spring's @PathVariable/@RequestParam binding.
+    options.compilerArgs += ['-Xlint:deprecation', '-Werror', '-parameters']
 }
 test { useJUnitPlatform() }
 application { mainClass = 'dk.dtu.applications.TalentApplication' }

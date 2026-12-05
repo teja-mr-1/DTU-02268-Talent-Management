@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "label": "Position Requested",
+      "type": "textfield",
+      "layout": {
+        "row": "Row_0dvus9t",
+        "columns": null
+      },
+      "id": "Field_0wpt1uy",
+      "key": "position_requested"
+    }
+  ],
+  "type": "default",
+  "id": "req_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

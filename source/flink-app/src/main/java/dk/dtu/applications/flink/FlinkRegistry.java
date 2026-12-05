@@ -1,5 +1,6 @@
 package dk.dtu.applications.flink;
 
+import dk.dtu.applications.camunda.CandidateMailbox;
 import dk.dtu.applications.dcr.ScaleUpProcessState;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class FlinkRegistry {
     private static final ConcurrentHashMap<String, ApplicationInbox> INBOXES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, ScaleUpProcessState> SCALE_UP_STATES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, CandidateMailbox> MAILBOXES = new ConcurrentHashMap<>();
     private FlinkRegistry() {}
 
     public static String register(ApplicationInbox inbox) {
@@ -23,6 +25,14 @@ public final class FlinkRegistry {
         String id = register(inbox);
         SCALE_UP_STATES.put(id, state);
         return id;
+    }
+
+    public static void registerMailbox(String id, CandidateMailbox mailbox) { MAILBOXES.put(id, mailbox); }
+
+    public static CandidateMailbox getCandidateMailbox(String id) {
+        CandidateMailbox mailbox = MAILBOXES.get(id);
+        if (mailbox == null) throw new IllegalStateException("Candidate mailbox not found for embedded runtime");
+        return mailbox;
     }
 
     public static ScaleUpProcessState getScaleUpState(String id) {
@@ -39,5 +49,6 @@ public final class FlinkRegistry {
     public static void remove(String id) {
         INBOXES.remove(id);
         SCALE_UP_STATES.remove(id);
+        MAILBOXES.remove(id);
     }
 }

@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "label": "Funding available?",
+      "values": [
+        {
+          "label": "Yes",
+          "value": "yes"
+        },
+        {
+          "label": "No",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_0502g47",
+        "columns": null
+      },
+      "id": "Field_0u7ua13",
+      "key": "funding_available"
+    }
+  ],
+  "type": "default",
+  "id": "funding_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

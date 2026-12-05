@@ -19,6 +19,8 @@ const xmlParser = new XMLParser({
   attributeNamePrefix: "@_",
   removeNSPrefix: true,
   parseAttributeValue: false,
+  // Decode numeric references too: the DCR editor writes "Couldn't" as "Couldn&#39;t".
+  htmlEntities: true,
   isArray: (tagName: string) => arrayTags.has(tagName),
 });
 

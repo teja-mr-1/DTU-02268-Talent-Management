@@ -1,22 +1,27 @@
 package dk.dtu.applications.flink;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import dk.dtu.applications.ApplicationJob;
 import dk.dtu.applications.camunda.ApplicationReceivedSink;
-import dk.dtu.applications.dcr.DistributionSink;
+import dk.dtu.applications.camunda.CandidateMailbox;
+import dk.dtu.applications.camunda.HiringStartSink;
+import dk.dtu.applications.camunda.MessagePublishSink;
+import dk.dtu.applications.camunda.OutgoingMessageSink;
+import dk.dtu.applications.config.CamundaClientFactory;
 import dk.dtu.applications.dcr.ScaleUpRequestedSink;
-import dk.dtu.applications.model.ConformanceChecker;
+import dk.dtu.applications.dcr.ConformanceSink;
+import dk.dtu.applications.dcr.DistributionSink;
 import jakarta.annotation.PreDestroy;
 import org.apache.flink.core.execution.JobClient;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.availability.AvailabilityChangeEvent;
 import org.springframework.boot.availability.ReadinessState;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -27,36 +32,35 @@ final class EmbeddedFlink implements ApplicationRunner {
     private final ApplicationReceivedSink applicationSink;
     private final ScaleUpRequestedSink scaleUpSink;
     private final DistributionSink distributionSink;
-    private final VacancyTraceStore traceStore;
-    private final ConformanceChecker conformanceChecker;
+    private final HiringStartSink hiringSink;
+    private final MessagePublishSink messageSink;
+    private final CamundaClientFactory camunda;
+    private final CandidateMailbox mailbox;
     private String inboxId;
-    private String runtimeId;
     private StreamExecutionEnvironment execution;
     private JobClient job;
     private volatile boolean stopping;
 
-    EmbeddedFlink(
-            ApplicationInbox inbox,
-            ApplicationContext context,
-            ApplicationReceivedSink applicationSink,
-            ScaleUpRequestedSink scaleUpSink,
-            DistributionSink distributionSink,
-            VacancyTraceStore traceStore,
-            ConformanceChecker conformanceChecker) {
+    EmbeddedFlink(ApplicationInbox inbox, ApplicationContext context, ApplicationReceivedSink applicationSink,
+            ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink, HiringStartSink hiringSink,
+            MessagePublishSink messageSink, CamundaClientFactory camunda, CandidateMailbox mailbox) {
         this.inbox = inbox;
         this.context = context;
         this.applicationSink = applicationSink;
         this.scaleUpSink = scaleUpSink;
         this.distributionSink = distributionSink;
-        this.traceStore = traceStore;
-        this.conformanceChecker = conformanceChecker;
+        this.hiringSink = hiringSink;
+        this.messageSink = messageSink;
+        this.camunda = camunda;
+        this.mailbox = mailbox;
     }
 
     @Override public void run(ApplicationArguments args) throws Exception {
         log.info("Starting embedded Flink job");
         inboxId = FlinkRegistry.register(inbox, scaleUpSink.state());
-        runtimeId = RuntimeRegistry.register(traceStore, conformanceChecker);
-        execution = ApplicationJob.create(inboxId, runtimeId, applicationSink, scaleUpSink, distributionSink);
+        FlinkRegistry.registerMailbox(inboxId, mailbox);
+        execution = ApplicationJob.create(inboxId, applicationSink, scaleUpSink, distributionSink,
+            hiringSink, messageSink, new OutgoingMessageSink(camunda, inboxId), new ConformanceSink(camunda));
         job = execution.executeAsync("Talent application intake");
         log.info("Embedded Flink job submitted jobId={}", job.getJobID());
         job.getJobExecutionResult().whenComplete((result, failure) -> {
@@ -78,7 +82,6 @@ final class EmbeddedFlink implements ApplicationRunner {
             try { if (execution != null) execution.close(); }
             finally {
                 if (inboxId != null) FlinkRegistry.remove(inboxId);
-                if (runtimeId != null) RuntimeRegistry.remove(runtimeId);
                 log.info("Embedded Flink resources released");
             }
         }

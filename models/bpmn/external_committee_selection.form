@@ -1,0 +1,51 @@
+{
+  "components": [
+    {
+      "text": "## Selected applicants\n{{#loop selected_applicants}}\n* {{this}}\n{{/loop}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_0ecsel1",
+        "columns": null
+      },
+      "id": "Field_0ecsel1"
+    },
+    {
+      "label": "External assessment committee members",
+      "type": "dynamiclist",
+      "layout": {
+        "row": "Row_0ecsel2",
+        "columns": null
+      },
+      "id": "Field_0ecsel2",
+      "path": "committee_members",
+      "isRepeating": true,
+      "allowAddRemove": true,
+      "defaultRepetitions": 1,
+      "showOutline": true,
+      "components": [
+        {
+          "label": "Member name",
+          "type": "textfield",
+          "layout": {
+            "row": "Row_0ecsel3",
+            "columns": null
+          },
+          "id": "Field_0ecsel3",
+          "key": "name",
+          "validate": {
+            "required": true
+          }
+        }
+      ]
+    }
+  ],
+  "type": "default",
+  "id": "external_committee_selection_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

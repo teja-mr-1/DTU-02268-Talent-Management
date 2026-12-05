@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start hiring · Talent management</title>
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <header><a class="brand" href="admin.html">DTU <span>Talent management</span></a><span>Administrator</span></header>
+  <main>
+    <nav aria-label="Breadcrumb"><a href="index.html">Application form</a> / Start hiring</nav>
+    <p class="eyebrow">RECRUITMENT / FULL PROFESSOR</p>
+    <h1>Start full professor hiring</h1>
+    <p class="intro">Starts the hiring process in Camunda. Applications for “Full professor” are collected until the application period after publishing the posting has passed.</p>
+    <section class="panel">
+      <div class="panel-heading"><h2>New hiring process</h2></div>
+      <form id="start" class="form-row">
+        <label>Application period (ISO-8601 duration)
+          <input id="period" name="period" value="P30D" pattern="P(?=\d|T\d)(\d+[YMWD])*(T(\d+[HMS])+)?" title="e.g. P30D or PT2M" required>
+        </label>
+        <button class="button">Start hiring process</button>
+      </form>
+    </section>
+    <div class="actions"><p id="status" role="status" aria-live="polite"></p></div>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

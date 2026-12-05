@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "text": "# Position:\n{{position_requested}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_0t1a1i5",
+        "columns": null
+      },
+      "id": "Field_1njehms"
+    },
+    {
+      "text": "# Description:\n{{position_description}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_1etxm75",
+        "columns": null
+      },
+      "id": "Field_0kjeozp"
+    },
+    {
+      "label": "Publish Posting",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0s7vc38",
+        "columns": null
+      },
+      "id": "Field_0bm58hl",
+      "key": "hr_published_posting"
+    }
+  ],
+  "type": "default",
+  "id": "hr_posting_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

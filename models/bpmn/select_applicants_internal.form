@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "text": "## Applicants\n{{#loop applicants}}\n* {{this}}\n{{/loop}}",
+      "type": "text",
+      "layout": {
+        "row": "Row_1p5e3xj",
+        "columns": null
+      },
+      "id": "Field_1eiy7op"
+    },
+    {
+      "label": "Applicants",
+      "type": "checklist",
+      "layout": {
+        "row": "Row_1p5e3xj",
+        "columns": null
+      },
+      "id": "Field_0fqsfyd",
+      "key": "selected_applicants",
+      "valuesKey": "applicants"
+    }
+  ],
+  "type": "default",
+  "id": "select_applicants_internal_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}

@@ -1,0 +1,33 @@
+{
+  "components": [
+    {
+      "label": "Approve additional budget for DTU Compute full professor hiring?",
+      "values": [
+        {
+          "label": "Approve",
+          "value": "yes"
+        },
+        {
+          "label": "Reject",
+          "value": "no"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_1svceqg",
+        "columns": null
+      },
+      "id": "Field_02rztf9",
+      "key": "dean_budget_approval"
+    }
+  ],
+  "type": "default",
+  "id": "dean_budget_form",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.9.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.51.1"
+  },
+  "schemaVersion": 19
+}
