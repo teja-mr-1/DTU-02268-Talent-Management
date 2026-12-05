@@ -15,19 +15,31 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 import java.util.UUID;
 import dk.dtu.applications.flink.ApplicationInbox;
+import dk.dtu.applications.flink.SpamQuarantineStore;
 
 @RestController
 final class ApplicationController {
     private static final Logger log = LoggerFactory.getLogger(ApplicationController.class);
     private final ApplicationInbox queue;
+    private final SpamQuarantineStore quarantine;
 
-    ApplicationController(ApplicationInbox queue) { this.queue = queue; }
+    ApplicationController(ApplicationInbox queue, SpamQuarantineStore quarantine) {
+        this.queue = queue;
+        this.quarantine = quarantine;
+    }
+
+    @GetMapping("/api/applications/quarantine")
+    Map<String, Object> quarantinedSpam() {
+        var items = quarantine.list();
+        return Map.of("count", items.size(), "quarantined", items);
+    }
 
     @PostMapping("/api/applications")
     ResponseEntity<Map<String, String>> submit(@Valid @RequestBody Submission submission) {

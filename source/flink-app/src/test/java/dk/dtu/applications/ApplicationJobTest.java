@@ -27,6 +27,7 @@ class ApplicationJobTest {
                 new ConformanceSink(camunda))) {
             String plan = execution.getExecutionPlan();
             assertTrue(plan.contains("Publish application"));
+            assertTrue(plan.contains("Quarantine spam application"));
             assertTrue(plan.contains("Deliver send task message"));
             assertTrue(plan.contains("Check hiring trace conformance"));
         }
