@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import dk.dtu.applications.flink.ApplicationInbox;
@@ -29,10 +30,12 @@ final class ApplicationController {
     private static final Logger log = LoggerFactory.getLogger(ApplicationController.class);
     private final ApplicationInbox queue;
     private final SpamQuarantineStore quarantine;
+    private final DocumentCompletenessChecker docChecker;
 
-    ApplicationController(ApplicationInbox queue, SpamQuarantineStore quarantine) {
+    ApplicationController(ApplicationInbox queue, SpamQuarantineStore quarantine, DocumentCompletenessChecker docChecker) {
         this.queue = queue;
         this.quarantine = quarantine;
+        this.docChecker = docChecker;
     }
 
     @GetMapping("/api/applications/quarantine")
@@ -40,6 +43,13 @@ final class ApplicationController {
         var items = quarantine.list();
         return Map.of("count", items.size(), "quarantined", items);
     }
+
+    @PostMapping("/api/applications/check-documents")
+    DocumentCompletenessChecker.Result checkDocuments(@RequestBody DocumentCheckRequest request) {
+        return docChecker.check(request.position(), request.documents());
+    }
+
+    record DocumentCheckRequest(String position, List<String> documents) {}
 
     @PostMapping("/api/applications")
     ResponseEntity<Map<String, String>> submit(@Valid @RequestBody Submission submission) {
