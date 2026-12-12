@@ -12,10 +12,16 @@
     <bpmn:messageFlow id="Flow_1y3mm1i" sourceRef="Activity_15emhmi" targetRef="Participant_1hw63ne" />
     <bpmn:messageFlow id="Flow_0rizxtj" sourceRef="Participant_1hw63ne" targetRef="Activity_1us9vw0" />
     <bpmn:messageFlow id="Flow_09ggkm2" sourceRef="Activity_0aiaz01" targetRef="Activity_1elg6j7" />
-    <bpmn:textAnnotation id="TextAnnotation_123dyh2">
-      <bpmn:text>Throw events with dcr-activity/dcr-role properties mark DCR activities (once after all candidates are evaluated, and per decision outcome)</bpmn:text>
+    <bpmn:textAnnotation id="TextAnnotation_1z0j7sb">
+      <bpmn:text>Throw events with dcr-activity and dcr-role properties mark DCR activities</bpmn:text>
     </bpmn:textAnnotation>
-    <bpmn:association id="Association_10c2u2w" associationDirection="None" sourceRef="Event_trace_teaching" targetRef="TextAnnotation_123dyh2" />
+    <bpmn:association id="Association_0b0t0ef" associationDirection="None" sourceRef="Event_dcr_request_approved" targetRef="TextAnnotation_1z0j7sb" />
+    <bpmn:textAnnotation id="TextAnnotation_1tdmvdp">
+      <bpmn:text>Correspond to DCR activities that are complete only when all candidates have been evaluated</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_10v27em" associationDirection="None" sourceRef="Event_trace_teaching" targetRef="TextAnnotation_1tdmvdp" />
+    <bpmn:association id="Association_1otn34y" associationDirection="None" sourceRef="Event_trace_interview_1" targetRef="TextAnnotation_1tdmvdp" />
+    <bpmn:association id="Association_12snhsp" associationDirection="None" sourceRef="Event_trace_interview_2" targetRef="TextAnnotation_1tdmvdp" />
   </bpmn:collaboration>
   <bpmn:process id="hiring-full-professor" name="Hiring full professor" isExecutable="true">
     <bpmn:laneSet id="LaneSet_09yann7">
@@ -23,10 +29,10 @@
         <bpmn:flowNodeRef>Activity_0ecyg60</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0iilvvl</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_02yrc3f</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_19fhkff</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_trace_teaching</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_trace_interview_1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_trace_interview_2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_trace_interview_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_19fhkff</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Subprocess_candidate_evaluation</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_1lcu9su" name="HR">
@@ -34,7 +40,6 @@
         <bpmn:flowNodeRef>Activity_0argylm</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>register_applicant</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0mgz0pr</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_19h82hf</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0b7c6t5</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_15emhmi</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1us9vw0</bpmn:flowNodeRef>
@@ -43,6 +48,7 @@
         <bpmn:flowNodeRef>Event_0qpdoym</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_submit_trace_hired</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_dcr_offer_accepted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_19h82hf</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_1uaaw3i</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_0y6eqsr" name="Dean">
@@ -66,13 +72,13 @@
         <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>req_opening</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>draft_pos</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_17vxqte</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_0p1qnnc</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0sbu73t</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1717wdk</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0hpbcx0</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_1ynuleo</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1elg6j7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_17vxqte</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1ynuleo</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:sequenceFlow id="Flow_1aq10au" sourceRef="StartEvent_1" targetRef="req_opening" />
@@ -213,11 +219,6 @@
       <bpmn:outgoing>Flow_0h01zrf</bpmn:outgoing>
       <bpmn:outgoing>Flow_056l5zq</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:parallelGateway id="Gateway_17vxqte">
-      <bpmn:incoming>Flow_041cmxg</bpmn:incoming>
-      <bpmn:outgoing>Flow_1hzf0mv</bpmn:outgoing>
-      <bpmn:outgoing>Flow_08sez65</bpmn:outgoing>
-    </bpmn:parallelGateway>
     <bpmn:sequenceFlow id="Flow_08sez65" sourceRef="Gateway_17vxqte" targetRef="Activity_1ynuleo" />
     <bpmn:parallelGateway id="Gateway_0p1qnnc">
       <bpmn:incoming>Flow_02m2414</bpmn:incoming>
@@ -345,21 +346,6 @@
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:sendTask>
-    <bpmn:sendTask id="Activity_1ynuleo" name="Request assessment of candidates">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="send-message" />
-        <zeebe:ioMapping>
-          <zeebe:input source="=hiring_id" target="correlation_key" />
-          <zeebe:input source="={hiring_id: hiring_id, selected_applicants: selected_applicants}" target="payload" />
-        </zeebe:ioMapping>
-        <zeebe:taskHeaders>
-          <zeebe:header key="channel" value="process" />
-          <zeebe:header key="message" value="assessment_requested" />
-        </zeebe:taskHeaders>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_08sez65</bpmn:incoming>
-      <bpmn:outgoing>Flow_17a2kwv</bpmn:outgoing>
-    </bpmn:sendTask>
     <bpmn:receiveTask id="Activity_1elg6j7" name="Candidate feedback received" messageRef="msg_committee_feedback">
       <bpmn:extensionElements>
         <zeebe:ioMapping>
@@ -432,50 +418,6 @@
       <bpmn:incoming>Flow_02uugz9</bpmn:incoming>
       <bpmn:outgoing>Flow_dcr_budget_approved</bpmn:outgoing>
     </bpmn:intermediateThrowEvent>
-    <bpmn:userTask id="Activity_19fhkff" name="Determine most qualified candidate">
-      <bpmn:extensionElements>
-        <zeebe:userTask />
-        <zeebe:formDefinition formId="most_qualified_candidate" />
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_trace_interview_2</bpmn:incoming>
-      <bpmn:incoming>Flow_dcr_offer_rejected</bpmn:incoming>
-      <bpmn:incoming>Flow_offer_timeout</bpmn:incoming>
-      <bpmn:outgoing>Flow_1sbtk6d</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:exclusiveGateway id="Gateway_0b7c6t5">
-      <bpmn:incoming>Flow_0cqkaaj</bpmn:incoming>
-      <bpmn:outgoing>Flow_0bpgwd2</bpmn:outgoing>
-      <bpmn:outgoing>Flow_0183a6n</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:sendTask id="Activity_15emhmi" name="Send offer to preferred candidate">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="send-message" />
-        <zeebe:ioMapping>
-          <zeebe:input source="=selected_candidate" target="recipient" />
-        </zeebe:ioMapping>
-        <zeebe:taskHeaders>
-          <zeebe:header key="channel" value="candidate" />
-          <zeebe:header key="kind" value="offer" />
-          <zeebe:header key="subject" value="You are offered the full professor position. Please accept or reject the offer." />
-        </zeebe:taskHeaders>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Made offer to most qualified candidate" />
-          <zeebe:property name="dcr-role" value="DTU Compute Hiring Group" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1sbtk6d</bpmn:incoming>
-      <bpmn:outgoing>Flow_1byvw37</bpmn:outgoing>
-    </bpmn:sendTask>
-    <bpmn:receiveTask id="Activity_1us9vw0" name="Wait for candidate response" messageRef="msg_offer_response">
-      <bpmn:extensionElements>
-        <zeebe:ioMapping>
-          <zeebe:output source="=offer_accepted" target="offer_accepted" />
-          <zeebe:output source="=offer_respondent" target="offer_respondent" />
-        </zeebe:ioMapping>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1byvw37</bpmn:incoming>
-      <bpmn:outgoing>Flow_0cqkaaj</bpmn:outgoing>
-    </bpmn:receiveTask>
     <bpmn:intermediateThrowEvent id="Event_trace_teaching" name="Teaching performance evaluated">
       <bpmn:extensionElements>
         <zeebe:properties>
@@ -486,105 +428,9 @@
       <bpmn:incoming>Flow_candidate_evaluation_done</bpmn:incoming>
       <bpmn:outgoing>Flow_trace_teaching</bpmn:outgoing>
     </bpmn:intermediateThrowEvent>
-    <bpmn:intermediateThrowEvent id="Event_trace_interview_1" name="First round interviews completed">
-      <bpmn:extensionElements>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Completed first round interviews with all final candidates" />
-          <zeebe:property name="dcr-role" value="DTU Compute Hiring Group" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_trace_teaching</bpmn:incoming>
-      <bpmn:outgoing>Flow_trace_interview_1</bpmn:outgoing>
-    </bpmn:intermediateThrowEvent>
-    <bpmn:intermediateThrowEvent id="Event_trace_interview_2" name="Second round interviews completed">
-      <bpmn:extensionElements>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Completed second round interview with all final candidates" />
-          <zeebe:property name="dcr-role" value="DTU Compute Hiring Group" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_trace_interview_1</bpmn:incoming>
-      <bpmn:outgoing>Flow_trace_interview_2</bpmn:outgoing>
-    </bpmn:intermediateThrowEvent>
-    <bpmn:intermediateThrowEvent id="Event_dcr_offer_rejected" name="Offer rejected">
-      <bpmn:extensionElements>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Rejected offer/did not respond" />
-          <zeebe:property name="dcr-role" value="Selected candidate" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0183a6n</bpmn:incoming>
-      <bpmn:outgoing>Flow_dcr_offer_rejected</bpmn:outgoing>
-    </bpmn:intermediateThrowEvent>
-    <bpmn:dataObjectReference id="DataObjectReference_1cbpafk" name="Employment contract" dataObjectRef="DataObject_1w8m15a" />
-    <bpmn:dataObject id="DataObject_1w8m15a" />
-    <bpmn:userTask id="Activity_1yx7601" name="Issue employment contract">
-      <bpmn:extensionElements>
-        <zeebe:userTask />
-        <zeebe:formDefinition formId="employment_contract" />
-        <zeebe:ioMapping>
-          <zeebe:output source="=contract" target="contract" />
-        </zeebe:ioMapping>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Employment contract issued" />
-          <zeebe:property name="dcr-role" value="DTU HR" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_dcr_offer_accepted</bpmn:incoming>
-      <bpmn:outgoing>Flow_0absglp</bpmn:outgoing>
-      <bpmn:dataOutputAssociation id="DataOutputAssociation_1h587pq">
-        <bpmn:targetRef>DataObjectReference_1cbpafk</bpmn:targetRef>
-      </bpmn:dataOutputAssociation>
-    </bpmn:userTask>
-    <bpmn:endEvent id="Event_0qpdoym" name="Professor hired">
-      <bpmn:incoming>Flow_submit_trace_hired</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:serviceTask id="Activity_submit_trace_hired" name="Submit trace for conformance check">
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="check-conformance" />
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0absglp</bpmn:incoming>
-      <bpmn:outgoing>Flow_submit_trace_hired</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:intermediateThrowEvent id="Event_dcr_offer_accepted" name="Offer accepted">
-      <bpmn:extensionElements>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Accepted employment offer" />
-          <zeebe:property name="dcr-role" value="Selected candidate" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0bpgwd2</bpmn:incoming>
-      <bpmn:outgoing>Flow_dcr_offer_accepted</bpmn:outgoing>
-    </bpmn:intermediateThrowEvent>
-    <bpmn:boundaryEvent id="Event_1uaaw3i" name="Offer acceptance deadline" attachedToRef="Activity_1us9vw0">
-      <bpmn:extensionElements>
-        <zeebe:properties>
-          <zeebe:property name="dcr-activity" value="Rejected offer/did not respond" />
-          <zeebe:property name="dcr-role" value="Selected candidate" />
-        </zeebe:properties>
-      </bpmn:extensionElements>
-      <bpmn:outgoing>Flow_offer_timeout</bpmn:outgoing>
-      <bpmn:timerEventDefinition id="TimerEventDefinition_1upjcmj">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
-      </bpmn:timerEventDefinition>
-    </bpmn:boundaryEvent>
-    <bpmn:sequenceFlow id="Flow_offer_timeout" name="No response by deadline" sourceRef="Event_1uaaw3i" targetRef="Activity_19fhkff" />
     <bpmn:sequenceFlow id="Flow_trace_interview_2" sourceRef="Event_trace_interview_2" targetRef="Activity_19fhkff" />
-    <bpmn:sequenceFlow id="Flow_dcr_offer_rejected" sourceRef="Event_dcr_offer_rejected" targetRef="Activity_19fhkff" />
-    <bpmn:sequenceFlow id="Flow_1sbtk6d" sourceRef="Activity_19fhkff" targetRef="Activity_15emhmi" />
-    <bpmn:sequenceFlow id="Flow_0cqkaaj" sourceRef="Activity_1us9vw0" targetRef="Gateway_0b7c6t5" />
-    <bpmn:sequenceFlow id="Flow_0183a6n" name="Offer rejected" sourceRef="Gateway_0b7c6t5" targetRef="Event_dcr_offer_rejected">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=offer_accepted != true</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_0bpgwd2" name="Offer accepted" sourceRef="Gateway_0b7c6t5" targetRef="Event_dcr_offer_accepted">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=offer_accepted = true</bpmn:conditionExpression>
-    </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_1byvw37" sourceRef="Activity_15emhmi" targetRef="Activity_1us9vw0" />
     <bpmn:sequenceFlow id="Flow_trace_teaching" sourceRef="Event_trace_teaching" targetRef="Event_trace_interview_1" />
     <bpmn:sequenceFlow id="Flow_trace_interview_1" sourceRef="Event_trace_interview_1" targetRef="Event_trace_interview_2" />
-    <bpmn:sequenceFlow id="Flow_dcr_offer_accepted" sourceRef="Event_dcr_offer_accepted" targetRef="Activity_1yx7601" />
-    <bpmn:sequenceFlow id="Flow_0absglp" sourceRef="Activity_1yx7601" targetRef="Activity_submit_trace_hired" />
-    <bpmn:sequenceFlow id="Flow_submit_trace_hired" sourceRef="Activity_submit_trace_hired" targetRef="Event_0qpdoym" />
     <bpmn:subProcess id="Subprocess_candidate_evaluation" name="Evaluate candidate">
       <bpmn:extensionElements>
         <zeebe:ioMapping>
@@ -665,6 +511,166 @@
       <bpmn:incoming>Flow_01kis48</bpmn:incoming>
       <bpmn:outgoing>Flow_0vpnycd</bpmn:outgoing>
     </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="Event_trace_interview_2" name="Second round interviews completed">
+      <bpmn:extensionElements>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Completed second round interview with all final candidates" />
+          <zeebe:property name="dcr-role" value="DTU Compute Hiring Group" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_trace_interview_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_trace_interview_2</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateThrowEvent id="Event_trace_interview_1" name="First round interviews completed">
+      <bpmn:extensionElements>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Completed first round interviews with all final candidates" />
+          <zeebe:property name="dcr-role" value="DTU Compute Hiring Group" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_trace_teaching</bpmn:incoming>
+      <bpmn:outgoing>Flow_trace_interview_1</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:userTask id="Activity_19fhkff" name="Determine most qualified candidate">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="most_qualified_candidate" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_trace_interview_2</bpmn:incoming>
+      <bpmn:incoming>Flow_dcr_offer_rejected</bpmn:incoming>
+      <bpmn:incoming>Flow_offer_timeout</bpmn:incoming>
+      <bpmn:outgoing>Flow_1sbtk6d</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_0b7c6t5">
+      <bpmn:incoming>Flow_0cqkaaj</bpmn:incoming>
+      <bpmn:outgoing>Flow_0bpgwd2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0183a6n</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Activity_15emhmi" name="Send offer to preferred candidate">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=selected_candidate" target="recipient" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="candidate" />
+          <zeebe:header key="kind" value="offer" />
+          <zeebe:header key="subject" value="You are offered the full professor position. Please accept or reject the offer." />
+        </zeebe:taskHeaders>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Made offer to most qualified candidate" />
+          <zeebe:property name="dcr-role" value="DTU Compute Hiring Group" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1sbtk6d</bpmn:incoming>
+      <bpmn:outgoing>Flow_1byvw37</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="Activity_1us9vw0" name="Wait for candidate response" messageRef="msg_offer_response">
+      <bpmn:extensionElements>
+        <zeebe:ioMapping>
+          <zeebe:output source="=offer_accepted" target="offer_accepted" />
+          <zeebe:output source="=offer_respondent" target="offer_respondent" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1byvw37</bpmn:incoming>
+      <bpmn:outgoing>Flow_0cqkaaj</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:intermediateThrowEvent id="Event_dcr_offer_rejected" name="Offer rejected">
+      <bpmn:extensionElements>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Rejected offer/did not respond" />
+          <zeebe:property name="dcr-role" value="Selected candidate" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0183a6n</bpmn:incoming>
+      <bpmn:outgoing>Flow_dcr_offer_rejected</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:dataObjectReference id="DataObjectReference_1cbpafk" name="Employment contract" dataObjectRef="DataObject_1w8m15a" />
+    <bpmn:dataObject id="DataObject_1w8m15a" />
+    <bpmn:userTask id="Activity_1yx7601" name="Issue employment contract">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="employment_contract" />
+        <zeebe:ioMapping>
+          <zeebe:output source="=contract" target="contract" />
+        </zeebe:ioMapping>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Employment contract issued" />
+          <zeebe:property name="dcr-role" value="DTU HR" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_dcr_offer_accepted</bpmn:incoming>
+      <bpmn:outgoing>Flow_0absglp</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_1h587pq">
+        <bpmn:targetRef>DataObjectReference_1cbpafk</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_0qpdoym" name="Professor hired">
+      <bpmn:incoming>Flow_submit_trace_hired</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Activity_submit_trace_hired" name="Submit trace for conformance check">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="check-conformance" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0absglp</bpmn:incoming>
+      <bpmn:outgoing>Flow_submit_trace_hired</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateThrowEvent id="Event_dcr_offer_accepted" name="Offer accepted">
+      <bpmn:extensionElements>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Accepted employment offer" />
+          <zeebe:property name="dcr-role" value="Selected candidate" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0bpgwd2</bpmn:incoming>
+      <bpmn:outgoing>Flow_dcr_offer_accepted</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:boundaryEvent id="Event_1uaaw3i" name="Offer acceptance deadline" attachedToRef="Activity_1us9vw0">
+      <bpmn:extensionElements>
+        <zeebe:properties>
+          <zeebe:property name="dcr-activity" value="Rejected offer/did not respond" />
+          <zeebe:property name="dcr-role" value="Selected candidate" />
+        </zeebe:properties>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>Flow_offer_timeout</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_1upjcmj">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P7D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_offer_timeout" name="No response by deadline" sourceRef="Event_1uaaw3i" targetRef="Activity_19fhkff" />
+    <bpmn:sequenceFlow id="Flow_dcr_offer_rejected" sourceRef="Event_dcr_offer_rejected" targetRef="Activity_19fhkff" />
+    <bpmn:sequenceFlow id="Flow_1sbtk6d" sourceRef="Activity_19fhkff" targetRef="Activity_15emhmi" />
+    <bpmn:sequenceFlow id="Flow_0cqkaaj" sourceRef="Activity_1us9vw0" targetRef="Gateway_0b7c6t5" />
+    <bpmn:sequenceFlow id="Flow_0183a6n" name="Offer rejected" sourceRef="Gateway_0b7c6t5" targetRef="Event_dcr_offer_rejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=offer_accepted != true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0bpgwd2" name="Offer accepted" sourceRef="Gateway_0b7c6t5" targetRef="Event_dcr_offer_accepted">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=offer_accepted = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1byvw37" sourceRef="Activity_15emhmi" targetRef="Activity_1us9vw0" />
+    <bpmn:sequenceFlow id="Flow_dcr_offer_accepted" sourceRef="Event_dcr_offer_accepted" targetRef="Activity_1yx7601" />
+    <bpmn:sequenceFlow id="Flow_0absglp" sourceRef="Activity_1yx7601" targetRef="Activity_submit_trace_hired" />
+    <bpmn:sequenceFlow id="Flow_submit_trace_hired" sourceRef="Activity_submit_trace_hired" targetRef="Event_0qpdoym" />
+    <bpmn:parallelGateway id="Gateway_17vxqte">
+      <bpmn:incoming>Flow_041cmxg</bpmn:incoming>
+      <bpmn:outgoing>Flow_1hzf0mv</bpmn:outgoing>
+      <bpmn:outgoing>Flow_08sez65</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:sendTask id="Activity_1ynuleo" name="Request assessment of candidates">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="send-message" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=hiring_id" target="correlation_key" />
+          <zeebe:input source="={hiring_id: hiring_id, selected_applicants: selected_applicants}" target="payload" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="channel" value="process" />
+          <zeebe:header key="message" value="assessment_requested" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_08sez65</bpmn:incoming>
+      <bpmn:outgoing>Flow_17a2kwv</bpmn:outgoing>
+    </bpmn:sendTask>
   </bpmn:process>
   <bpmn:process id="external-assessment" name="External assessment" isExecutable="true">
     <bpmn:startEvent id="Event_1rhej09" name="Candidate assessment requested">
@@ -686,9 +692,6 @@
     <bpmn:endEvent id="Event_1r8x4m1" name="Candidates reviewed">
       <bpmn:incoming>Flow_1hra68i</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:sequenceFlow id="Flow_0s48en8" sourceRef="Event_1rhej09" targetRef="Activity_1m6czrg" />
-    <bpmn:sequenceFlow id="Flow_1lfrbpk" sourceRef="Activity_1m6czrg" targetRef="Activity_0aiaz01" />
-    <bpmn:sequenceFlow id="Flow_1hra68i" sourceRef="Activity_0aiaz01" targetRef="Event_1r8x4m1" />
     <bpmn:sendTask id="Activity_0aiaz01" name="Provide DTU with feedback on candidates">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="send-message" />
@@ -704,6 +707,9 @@
       <bpmn:incoming>Flow_1lfrbpk</bpmn:incoming>
       <bpmn:outgoing>Flow_1hra68i</bpmn:outgoing>
     </bpmn:sendTask>
+    <bpmn:sequenceFlow id="Flow_0s48en8" sourceRef="Event_1rhej09" targetRef="Activity_1m6czrg" />
+    <bpmn:sequenceFlow id="Flow_1lfrbpk" sourceRef="Activity_1m6czrg" targetRef="Activity_0aiaz01" />
+    <bpmn:sequenceFlow id="Flow_1hra68i" sourceRef="Activity_0aiaz01" targetRef="Event_1r8x4m1" />
   </bpmn:process>
   <bpmn:message id="msg_application_received" name="application_received">
     <bpmn:extensionElements>
@@ -724,27 +730,27 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0p3e5fy">
       <bpmndi:BPMNShape id="Participant_07rebrf_di" bpmnElement="Participant_07rebrf" isHorizontal="true">
-        <dc:Bounds x="132" y="80" width="4798" height="1600" />
+        <dc:Bounds x="132" y="80" width="4698" height="1600" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0un6cng_di" bpmnElement="Lane_0un6cng" isHorizontal="true">
-        <dc:Bounds x="162" y="80" width="4768" height="330" />
+        <dc:Bounds x="162" y="80" width="4668" height="330" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1q6fjrh_di" bpmnElement="Lane_1q6fjrh" isHorizontal="true">
-        <dc:Bounds x="162" y="410" width="4768" height="300" />
+        <dc:Bounds x="162" y="410" width="4668" height="300" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0y6eqsr_di" bpmnElement="Lane_0y6eqsr" isHorizontal="true">
-        <dc:Bounds x="162" y="710" width="4768" height="310" />
+        <dc:Bounds x="162" y="710" width="4668" height="310" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1lcu9su_di" bpmnElement="Lane_1lcu9su" isHorizontal="true">
-        <dc:Bounds x="162" y="1350" width="4768" height="330" />
+        <dc:Bounds x="162" y="1350" width="4668" height="330" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1fxoph4_di" bpmnElement="Lane_1fxoph4" isHorizontal="true">
-        <dc:Bounds x="162" y="1020" width="4768" height="330" />
+        <dc:Bounds x="162" y="1020" width="4668" height="330" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
@@ -788,9 +794,6 @@
       <bpmndi:BPMNShape id="Gateway_0iilvvl_di" bpmnElement="Gateway_0iilvvl" isMarkerVisible="true">
         <dc:Bounds x="1465" y="1105" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0z8yjbm_di" bpmnElement="Gateway_17vxqte">
-        <dc:Bounds x="1835" y="165" width="50" height="50" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0nar9jv_di" bpmnElement="Gateway_0p1qnnc">
         <dc:Bounds x="2145" y="165" width="50" height="50" />
       </bpmndi:BPMNShape>
@@ -828,9 +831,6 @@
       <bpmndi:BPMNShape id="Activity_0g96270_di" bpmnElement="Activity_0hpbcx0">
         <dc:Bounds x="1970" y="150" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_06f3rso_di" bpmnElement="Activity_1ynuleo">
-        <dc:Bounds x="1810" y="270" width="100" height="80" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0oll0vl_di" bpmnElement="Activity_1elg6j7">
         <dc:Bounds x="2120" y="270" width="100" height="80" />
       </bpmndi:BPMNShape>
@@ -842,66 +842,6 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_submit_trace_not_possible_di" bpmnElement="Activity_submit_trace_not_possible">
         <dc:Bounds x="1110" y="880" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0nv6mni_di" bpmnElement="Activity_19fhkff">
-        <dc:Bounds x="4080" y="1200" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0b7c6t5_di" bpmnElement="Gateway_0b7c6t5" isMarkerVisible="true">
-        <dc:Bounds x="4385" y="1445" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1mple5e_di" bpmnElement="Activity_15emhmi">
-        <dc:Bounds x="4080" y="1430" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0bmn420_di" bpmnElement="Activity_1us9vw0">
-        <dc:Bounds x="4230" y="1430" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_trace_teaching_di" bpmnElement="Event_trace_teaching">
-        <dc:Bounds x="3582" y="1222" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3569" y="1270" width="62" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_trace_interview_1_di" bpmnElement="Event_trace_interview_1">
-        <dc:Bounds x="3762" y="1222" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3753" y="1260" width="53" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_trace_interview_2_di" bpmnElement="Event_trace_interview_2">
-        <dc:Bounds x="3942" y="1222" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3929" y="1270" width="69" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_dcr_offer_rejected_di" bpmnElement="Event_dcr_offer_rejected">
-        <dc:Bounds x="4392" y="1372" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4436" y="1383" width="67" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_1cbpafk_di" bpmnElement="DataObjectReference_1cbpafk">
-        <dc:Bounds x="4612" y="1555" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4599" y="1612" width="62" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_195se4c_di" bpmnElement="Activity_1yx7601">
-        <dc:Bounds x="4580" y="1430" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0qpdoym_di" bpmnElement="Event_0qpdoym">
-        <dc:Bounds x="4862" y="1452" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4843" y="1495" width="75" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_submit_trace_hired_di" bpmnElement="Activity_submit_trace_hired">
-        <dc:Bounds x="4720" y="1430" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_dcr_offer_accepted_di" bpmnElement="Event_dcr_offer_accepted">
-        <dc:Bounds x="4514" y="1452" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4494" y="1495" width="72" height="14" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_dcr_request_approved_di" bpmnElement="Event_dcr_request_approved">
         <dc:Bounds x="512" y="722" width="36" height="36" />
@@ -924,12 +864,14 @@
       <bpmndi:BPMNShape id="Event_dcr_budget_approved_di" bpmnElement="Event_dcr_budget_approved">
         <dc:Bounds x="952" y="752" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="997" y="746" width="86" height="27" />
+          <dc:Bounds x="997" y="756" width="86" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0qset0x_di" bpmnElement="Activity_08grn1y">
-        <dc:Bounds x="2460" y="820" width="100" height="80" />
-        <bpmndi:BPMNLabel />
+      <bpmndi:BPMNShape id="Event_trace_teaching_di" bpmnElement="Event_trace_teaching">
+        <dc:Bounds x="3582" y="1222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3569" y="1270" width="62" height="40" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Subprocess_candidate_evaluation_di" bpmnElement="Subprocess_candidate_evaluation" isExpanded="true">
         <dc:Bounds x="2660" y="1140" width="820" height="200" />
@@ -972,16 +914,80 @@
         <di:waypoint x="3355" y="1240" />
         <di:waypoint x="3417" y="1240" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_0qset0x_di" bpmnElement="Activity_08grn1y">
+        <dc:Bounds x="2460" y="820" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_trace_interview_2_di" bpmnElement="Event_trace_interview_2">
+        <dc:Bounds x="3792" y="1222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3779" y="1270" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_trace_interview_1_di" bpmnElement="Event_trace_interview_1">
+        <dc:Bounds x="3682" y="1222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3673" y="1260" width="53" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0nv6mni_di" bpmnElement="Activity_19fhkff">
+        <dc:Bounds x="3940" y="1200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0b7c6t5_di" bpmnElement="Gateway_0b7c6t5" isMarkerVisible="true">
+        <dc:Bounds x="4245" y="1445" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1mple5e_di" bpmnElement="Activity_15emhmi">
+        <dc:Bounds x="3940" y="1430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0bmn420_di" bpmnElement="Activity_1us9vw0">
+        <dc:Bounds x="4090" y="1430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_dcr_offer_rejected_di" bpmnElement="Event_dcr_offer_rejected">
+        <dc:Bounds x="4252" y="1372" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4296" y="1383" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_1cbpafk_di" bpmnElement="DataObjectReference_1cbpafk">
+        <dc:Bounds x="4472" y="1555" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4459" y="1612" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_195se4c_di" bpmnElement="Activity_1yx7601">
+        <dc:Bounds x="4440" y="1430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0qpdoym_di" bpmnElement="Event_0qpdoym">
+        <dc:Bounds x="4722" y="1452" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4703" y="1495" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_submit_trace_hired_di" bpmnElement="Activity_submit_trace_hired">
+        <dc:Bounds x="4580" y="1430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_dcr_offer_accepted_di" bpmnElement="Event_dcr_offer_accepted">
+        <dc:Bounds x="4374" y="1452" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4354" y="1495" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0z8yjbm_di" bpmnElement="Gateway_17vxqte">
+        <dc:Bounds x="1855" y="165" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_06f3rso_di" bpmnElement="Activity_1ynuleo">
+        <dc:Bounds x="1830" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1izmirw_di" bpmnElement="Event_1uaaw3i">
+        <dc:Bounds x="4172" y="1492" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4198" y="1526" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_19h82hf_di" bpmnElement="Event_19h82hf">
         <dc:Bounds x="1192" y="1572" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1183" y="1613" width="54" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1izmirw_di" bpmnElement="Event_1uaaw3i">
-        <dc:Bounds x="4312" y="1492" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4338" y="1526" width="84" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1aq10au_di" bpmnElement="Flow_1aq10au">
@@ -1055,7 +1061,7 @@
         <di:waypoint x="970" y="895" />
         <di:waypoint x="970" y="788" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="976" y="818" width="87" height="27" />
+          <dc:Bounds x="976" y="856" width="87" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1v5vobc_di" bpmnElement="Flow_1v5vobc">
@@ -1063,7 +1069,7 @@
         <di:waypoint x="505" y="810" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1hzf0mv_di" bpmnElement="Flow_1hzf0mv">
-        <di:waypoint x="1885" y="190" />
+        <di:waypoint x="1905" y="190" />
         <di:waypoint x="1970" y="190" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_02m2414_di" bpmnElement="Flow_02m2414">
@@ -1084,7 +1090,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_041cmxg_di" bpmnElement="Flow_041cmxg">
         <di:waypoint x="1790" y="190" />
-        <di:waypoint x="1835" y="190" />
+        <di:waypoint x="1855" y="190" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1c4q1xk_di" bpmnElement="Flow_1c4q1xk">
         <di:waypoint x="2195" y="190" />
@@ -1104,7 +1110,7 @@
         <di:waypoint x="2460" y="860" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_17a2kwv_di" bpmnElement="Flow_17a2kwv">
-        <di:waypoint x="1910" y="310" />
+        <di:waypoint x="1930" y="310" />
         <di:waypoint x="2120" y="310" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0qmuqm4_di" bpmnElement="Flow_0qmuqm4">
@@ -1126,8 +1132,8 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_08sez65_di" bpmnElement="Flow_08sez65">
-        <di:waypoint x="1860" y="215" />
-        <di:waypoint x="1860" y="270" />
+        <di:waypoint x="1880" y="215" />
+        <di:waypoint x="1880" y="270" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_004el3b_di" bpmnElement="Flow_004el3b">
         <di:waypoint x="2170" y="270" />
@@ -1180,112 +1186,124 @@
         <di:waypoint x="970" y="752" />
         <di:waypoint x="970" y="230" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_offer_timeout_di" bpmnElement="Flow_offer_timeout">
-        <di:waypoint x="4330" y="1528" />
-        <di:waypoint x="4330" y="1560" />
-        <di:waypoint x="4050" y="1560" />
-        <di:waypoint x="4050" y="1260" />
-        <di:waypoint x="4080" y="1260" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4171" y="1563" width="78" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_trace_interview_2_di" bpmnElement="Flow_trace_interview_2">
-        <di:waypoint x="3978" y="1240" />
-        <di:waypoint x="4080" y="1240" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_dcr_offer_rejected_di" bpmnElement="Flow_dcr_offer_rejected">
-        <di:waypoint x="4410" y="1372" />
-        <di:waypoint x="4410" y="1240" />
-        <di:waypoint x="4180" y="1240" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1sbtk6d_di" bpmnElement="Flow_1sbtk6d">
-        <di:waypoint x="4130" y="1280" />
-        <di:waypoint x="4130" y="1430" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0cqkaaj_di" bpmnElement="Flow_0cqkaaj">
-        <di:waypoint x="4330" y="1470" />
-        <di:waypoint x="4385" y="1470" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0183a6n_di" bpmnElement="Flow_0183a6n">
-        <di:waypoint x="4410" y="1445" />
-        <di:waypoint x="4410" y="1408" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4416" y="1423" width="67" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0bpgwd2_di" bpmnElement="Flow_0bpgwd2">
-        <di:waypoint x="4435" y="1470" />
-        <di:waypoint x="4514" y="1470" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="4434" y="1450" width="72" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1byvw37_di" bpmnElement="Flow_1byvw37">
-        <di:waypoint x="4180" y="1470" />
-        <di:waypoint x="4230" y="1470" />
+        <di:waypoint x="3828" y="1240" />
+        <di:waypoint x="3940" y="1240" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_trace_teaching_di" bpmnElement="Flow_trace_teaching">
         <di:waypoint x="3618" y="1240" />
-        <di:waypoint x="3762" y="1240" />
+        <di:waypoint x="3682" y="1240" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_trace_interview_1_di" bpmnElement="Flow_trace_interview_1">
-        <di:waypoint x="3798" y="1240" />
-        <di:waypoint x="3942" y="1240" />
+        <di:waypoint x="3718" y="1240" />
+        <di:waypoint x="3792" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_offer_timeout_di" bpmnElement="Flow_offer_timeout">
+        <di:waypoint x="4190" y="1528" />
+        <di:waypoint x="4190" y="1560" />
+        <di:waypoint x="3910" y="1560" />
+        <di:waypoint x="3910" y="1260" />
+        <di:waypoint x="3940" y="1260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4031" y="1563" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_dcr_offer_rejected_di" bpmnElement="Flow_dcr_offer_rejected">
+        <di:waypoint x="4270" y="1372" />
+        <di:waypoint x="4270" y="1240" />
+        <di:waypoint x="4040" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1sbtk6d_di" bpmnElement="Flow_1sbtk6d">
+        <di:waypoint x="3990" y="1280" />
+        <di:waypoint x="3990" y="1430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cqkaaj_di" bpmnElement="Flow_0cqkaaj">
+        <di:waypoint x="4190" y="1470" />
+        <di:waypoint x="4245" y="1470" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0183a6n_di" bpmnElement="Flow_0183a6n">
+        <di:waypoint x="4270" y="1445" />
+        <di:waypoint x="4270" y="1408" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4276" y="1423" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0bpgwd2_di" bpmnElement="Flow_0bpgwd2">
+        <di:waypoint x="4295" y="1470" />
+        <di:waypoint x="4374" y="1470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4294" y="1450" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1byvw37_di" bpmnElement="Flow_1byvw37">
+        <di:waypoint x="4040" y="1470" />
+        <di:waypoint x="4090" y="1470" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_dcr_offer_accepted_di" bpmnElement="Flow_dcr_offer_accepted">
-        <di:waypoint x="4550" y="1470" />
-        <di:waypoint x="4580" y="1470" />
+        <di:waypoint x="4410" y="1470" />
+        <di:waypoint x="4440" y="1470" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0absglp_di" bpmnElement="Flow_0absglp">
-        <di:waypoint x="4680" y="1470" />
-        <di:waypoint x="4720" y="1470" />
+        <di:waypoint x="4540" y="1470" />
+        <di:waypoint x="4580" y="1470" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_submit_trace_hired_di" bpmnElement="Flow_submit_trace_hired">
-        <di:waypoint x="4820" y="1470" />
-        <di:waypoint x="4862" y="1470" />
+        <di:waypoint x="4680" y="1470" />
+        <di:waypoint x="4722" y="1470" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_1se68ir_di" bpmnElement="Participant_1se68ir" isHorizontal="true">
-        <dc:Bounds x="132" y="1800" width="4798" height="180" />
+        <dc:Bounds x="132" y="1800" width="4698" height="180" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1y7fqwb_di" bpmnElement="Event_1rhej09">
-        <dc:Bounds x="1842" y="1862" width="36" height="36" />
+        <dc:Bounds x="1872" y="1862" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1831" y="1905" width="59" height="40" />
+          <dc:Bounds x="1861" y="1905" width="59" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1o3gva7_di" bpmnElement="Activity_1m6czrg">
-        <dc:Bounds x="1950" y="1840" width="100" height="80" />
+        <dc:Bounds x="1980" y="1840" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1r8x4m1_di" bpmnElement="Event_1r8x4m1">
-        <dc:Bounds x="2302" y="1862" width="36" height="36" />
+        <dc:Bounds x="2332" y="1862" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2292" y="1905" width="56" height="27" />
+          <dc:Bounds x="2322" y="1905" width="56" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1c11nrd_di" bpmnElement="Activity_0aiaz01">
-        <dc:Bounds x="2120" y="1840" width="100" height="80" />
+        <dc:Bounds x="2150" y="1840" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0s48en8_di" bpmnElement="Flow_0s48en8">
-        <di:waypoint x="1878" y="1880" />
-        <di:waypoint x="1950" y="1880" />
+        <di:waypoint x="1908" y="1880" />
+        <di:waypoint x="1980" y="1880" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1lfrbpk_di" bpmnElement="Flow_1lfrbpk">
-        <di:waypoint x="2050" y="1880" />
-        <di:waypoint x="2120" y="1880" />
+        <di:waypoint x="2080" y="1880" />
+        <di:waypoint x="2150" y="1880" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1hra68i_di" bpmnElement="Flow_1hra68i">
-        <di:waypoint x="2220" y="1880" />
-        <di:waypoint x="2302" y="1880" />
+        <di:waypoint x="2250" y="1880" />
+        <di:waypoint x="2332" y="1880" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_1hw63ne_di" bpmnElement="Participant_1hw63ne" isHorizontal="true">
-        <dc:Bounds x="132" y="1710" width="4798" height="60" />
+        <dc:Bounds x="132" y="1710" width="4698" height="60" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Association_10c2u2w_di" bpmnElement="Association_10c2u2w">
-        <di:waypoint x="3595" y="1223" />
-        <di:waypoint x="3591" y="1188" />
+      <bpmndi:BPMNEdge id="Association_0b0t0ef_di" bpmnElement="Association_0b0t0ef">
+        <di:waypoint x="522" y="724" />
+        <di:waypoint x="496" y="676" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_10v27em_di" bpmnElement="Association_10v27em">
+        <di:waypoint x="3608" y="1224" />
+        <di:waypoint x="3635" y="1165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1otn34y_di" bpmnElement="Association_1otn34y">
+        <di:waypoint x="3694" y="1223" />
+        <di:waypoint x="3673" y="1165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_12snhsp_di" bpmnElement="Association_12snhsp">
+        <di:waypoint x="3796" y="1229" />
+        <di:waypoint x="3715" y="1165" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_1lbge9w_di" bpmnElement="DataInputAssociation_1lbge9w">
         <di:waypoint x="2291" y="345" />
@@ -1303,6 +1321,10 @@
         <di:waypoint x="2220" y="316" />
         <di:waypoint x="2272" y="323" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_1h587pq_di" bpmnElement="DataOutputAssociation_1h587pq">
+        <di:waypoint x="4490" y="1510" />
+        <di:waypoint x="4490" y="1555" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1lfmrv4_di" bpmnElement="Flow_1lfmrv4">
         <di:waypoint x="1160" y="1710" />
         <di:waypoint x="1160" y="1590" />
@@ -1316,29 +1338,29 @@
         <di:waypoint x="2020" y="1710" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0vf65nk_di" bpmnElement="Flow_0vf65nk">
-        <di:waypoint x="1860" y="350" />
-        <di:waypoint x="1860" y="1862" />
+        <di:waypoint x="1890" y="350" />
+        <di:waypoint x="1890" y="1862" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1y3mm1i_di" bpmnElement="Flow_1y3mm1i">
-        <di:waypoint x="4130" y="1510" />
-        <di:waypoint x="4130" y="1710" />
+        <di:waypoint x="3990" y="1510" />
+        <di:waypoint x="3990" y="1710" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0rizxtj_di" bpmnElement="Flow_0rizxtj">
-        <di:waypoint x="4280" y="1710" />
-        <di:waypoint x="4280" y="1510" />
+        <di:waypoint x="4140" y="1710" />
+        <di:waypoint x="4140" y="1510" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_09ggkm2_di" bpmnElement="Flow_09ggkm2">
-        <di:waypoint x="2170" y="1840" />
-        <di:waypoint x="2170" y="350" />
+        <di:waypoint x="2200" y="1840" />
+        <di:waypoint x="2200" y="350" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="TextAnnotation_123dyh2_di" bpmnElement="TextAnnotation_123dyh2">
-        <dc:Bounds x="3540" y="1030" width="104.69382591093118" height="158" />
+      <bpmndi:BPMNShape id="TextAnnotation_1z0j7sb_di" bpmnElement="TextAnnotation_1z0j7sb">
+        <dc:Bounds x="410" y="590" width="103.62591074681237" height="86" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="DataOutputAssociation_1h587pq_di" bpmnElement="DataOutputAssociation_1h587pq">
-        <di:waypoint x="4630" y="1510" />
-        <di:waypoint x="4630" y="1555" />
-      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_1tdmvdp_di" bpmnElement="TextAnnotation_1tdmvdp">
+        <dc:Bounds x="3630" y="1050" width="103.12989811912226" height="115" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
