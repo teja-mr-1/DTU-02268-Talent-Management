@@ -87,20 +87,17 @@ class CamundaMessagingTest {
 
     @Test void conformanceJobsBecomeTraceSubmissions() {
         activationResponse = """
-            {"jobs":[{"jobKey":"11","processInstanceKey":"42","type":"check-conformance","customHeaders":{},
-              "variables":{"hiring_id":"h-1","dcr_trace":[
-                {"activity":"Approved request for hiring full professor","role":"DTU Dean","timestamp":"2026-01-01T09:00:00Z"},
-                {"activity":"Confirmed budget availability","role":"DTU Head of Finance","timestamp":"2026-01-01T10:00:00Z"}]}}]}""";
+            {"jobs":[{"jobKey":"11","processInstanceKey":"42","processDefinitionKey":"7","elementInstanceKey":"99",
+              "type":"check-conformance","customHeaders":{},"variables":{"hiring_id":"h-1"}}]}""";
         List<JsonNode> jobs = client.activateJobs("check-conformance", "test", Duration.ofMinutes(5), 10,
-            Duration.ofSeconds(1), List.of("hiring_id", "dcr_trace"));
+            Duration.ofSeconds(1), List.of("hiring_id"));
         TraceSubmission submission = JobPoller.toTraceSubmission(jobs.get(0));
         assertEquals(11L, submission.jobKey);
         assertEquals(42L, submission.processInstanceKey);
+        assertEquals(7L, submission.processDefinitionKey);
+        assertEquals(99L, submission.elementInstanceKey);
         assertEquals("h-1", submission.hiringId);
-        assertEquals(2, submission.events.size());
-        assertEquals("DTU Dean", submission.events.get(0).role);
-        assertEquals("Confirmed budget availability", submission.events.get(1).activity);
-        assertEquals("2026-01-01T10:00:00Z", submission.events.get(1).timestamp);
+        assertTrue(submission.events.isEmpty(), "events come from Camunda history in the sink, not the job");
     }
 
     @Test void sinkDeliversToCandidateMailboxThenCompletesJob() throws Exception {

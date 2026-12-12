@@ -2,6 +2,9 @@ FROM eclipse-temurin:21-jdk AS build
 WORKDIR /build
 COPY source/flink-app/ .
 COPY source/application-form/ /application-form/
+# Tests check the hiring BPMN's DCR labels against the DCR model (read via ../../models from /build).
+COPY models/bpmn/P03_ASIS_Hiring_FullProfessor_G8.bpmn /models/bpmn/
+COPY models/dcr/hiring_full_professor_compliance.xml /models/dcr/
 RUN ./gradlew --no-daemon clean build installDist
 FROM eclipse-temurin:21-jre
 WORKDIR /app

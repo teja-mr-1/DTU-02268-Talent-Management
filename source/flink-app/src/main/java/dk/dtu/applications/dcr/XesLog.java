@@ -27,7 +27,7 @@ public final class XesLog {
     }
 
     /**
-     * Normalizes a FEEL {@code now()} value to an ISO instant. Depending on how Zeebe serializes it, the value
+     * Normalizes a Camunda date (e.g. an element instance's {@code endDate}) or FEEL {@code now()} value to an ISO instant. Depending on how Zeebe serializes it, the value
      * may carry a zone as {@code ...+01:00[Europe/Copenhagen]} or {@code ...@Europe/Copenhagen}.
      * Returns null when the value is missing or unreadable (the event is then logged without a time).
      */
@@ -36,6 +36,8 @@ public final class XesLog {
         String value = raw.strip();
         int bracket = value.indexOf('[');
         if (bracket > 0) value = value.substring(0, bracket);
+        // Camunda search API dates may use a colon-less offset (2026-01-01T09:00:00.000+0000).
+        value = value.replaceFirst("([+-]\\d{2})(\\d{2})$", "$1:$2");
         ZoneId zone = ZoneOffset.UTC;
         int at = value.indexOf('@');
         try {
