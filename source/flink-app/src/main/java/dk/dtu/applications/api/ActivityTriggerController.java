@@ -4,6 +4,7 @@ import dk.dtu.applications.camunda.CamundaClient;
 import dk.dtu.applications.config.ActivityConfig;
 import dk.dtu.applications.config.CamundaClientFactory;
 import dk.dtu.applications.dcr.DcrClient;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,26 +47,34 @@ public final class ActivityTriggerController {
             String eventId = (req.targetId() == null || req.targetId().isBlank())
                 ? ActivityConfig.dcrDistributionEventId()
                 : req.targetId().strip();
-            dcr.executeEvent(req.simulationId().strip(), eventId);
+            try {
+                dcr.executeEvent(req.simulationId().strip(), eventId);
+            } catch (RuntimeException ex) {
+                return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("error", "DCR event execution failed: " + ex.getMessage()));
+            }
             return ResponseEntity.ok(Map.of("engine", "dcr", "simulationId", req.simulationId().strip(), "eventId", eventId, "status", "executed"));
         }
 
         if ("camunda".equals(engine)) {
             String action = req.action() == null ? "start" : req.action().strip().toLowerCase();
             CamundaClient camunda = new CamundaClient(camundaFactory.create());
-            if ("message".equals(action)) {
-                String msgName = (req.targetId() == null || req.targetId().isBlank())
-                    ? ActivityConfig.camundaApplicationMessage()
+            try {
+                if ("message".equals(action)) {
+                    String msgName = (req.targetId() == null || req.targetId().isBlank())
+                        ? ActivityConfig.camundaApplicationMessage()
+                        : req.targetId().strip();
+                    camunda.publishMessage(msgName, req.correlationKey(), null, Duration.ofMinutes(1), vars);
+                    return ResponseEntity.ok(Map.of("engine", "camunda", "action", "message", "targetId", msgName, "status", "published"));
+                }
+                String processId = (req.targetId() == null || req.targetId().isBlank())
+                    ? ActivityConfig.camundaHiringProcessId()
                     : req.targetId().strip();
-                camunda.publishMessage(msgName, req.correlationKey(), null, Duration.ofMinutes(1), vars);
-                return ResponseEntity.ok(Map.of("engine", "camunda", "action", "message", "targetId", msgName, "status", "published"));
+                boolean started = camunda.createInstance(processId, vars);
+                if (!started) return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("error", "Camunda rejected start for " + processId));
+                return ResponseEntity.ok(Map.of("engine", "camunda", "action", "start", "targetId", processId, "status", "started"));
+            } catch (RuntimeException ex) {
+                return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("error", "Camunda trigger failed: " + ex.getMessage()));
             }
-            String processId = (req.targetId() == null || req.targetId().isBlank())
-                ? ActivityConfig.camundaHiringProcessId()
-                : req.targetId().strip();
-            boolean started = camunda.createInstance(processId, vars);
-            if (!started) return ResponseEntity.internalServerError().body(Map.of("error", "Camunda rejected start for " + processId));
-            return ResponseEntity.ok(Map.of("engine", "camunda", "action", "start", "targetId", processId, "status", "started"));
         }
 
         return ResponseEntity.badRequest().body(Map.of("error", "Unsupported engine: " + req.engine()));

@@ -45,8 +45,11 @@ final class ApplicationController {
     }
 
     @PostMapping("/api/applications/check-documents")
-    DocumentCompletenessChecker.Result checkDocuments(@RequestBody DocumentCheckRequest request) {
-        return docChecker.check(request.position(), request.documents());
+    ResponseEntity<?> checkDocuments(@RequestBody(required = false) DocumentCheckRequest request) {
+        if (request == null || request.position() == null || request.position().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Provide a position to check documents"));
+        }
+        return ResponseEntity.ok(docChecker.check(request.position(), request.documents()));
     }
 
     record DocumentCheckRequest(String position, List<String> documents) {}

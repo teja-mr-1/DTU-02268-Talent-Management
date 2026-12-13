@@ -27,8 +27,8 @@ public class DuplicateApplications extends KeyedProcessFunction<Tuple2<String, S
     private transient ValueState<Long> submissions;
 
     public static Tuple2<String, String> extractNameAndPositionKey(Application application) {
-        String normalizedName = application.name == null ? "" : application.name.strip().toLowerCase(Locale.ROOT);
-        String normalizedPosition = application.position == null ? "" : application.position.strip();
+        String normalizedName = application.name == null ? "" : application.name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        String normalizedPosition = application.position == null ? "" : application.position.strip().replaceAll("\\s+", " ");
         return Tuple2.of(normalizedName, normalizedPosition);
     }
 
