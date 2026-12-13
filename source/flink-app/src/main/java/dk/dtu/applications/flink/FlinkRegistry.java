@@ -14,6 +14,7 @@ public final class FlinkRegistry {
     private static final ConcurrentHashMap<String, ApplicationInbox> INBOXES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, ScaleUpProcessState> SCALE_UP_STATES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, CandidateMailbox> MAILBOXES = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, SpamQuarantineStore> QUARANTINES = new ConcurrentHashMap<>();
     private FlinkRegistry() {}
 
     public static String register(ApplicationInbox inbox) {
@@ -28,6 +29,10 @@ public final class FlinkRegistry {
     }
 
     public static void registerMailbox(String id, CandidateMailbox mailbox) { MAILBOXES.put(id, mailbox); }
+
+    public static void registerQuarantine(String id, SpamQuarantineStore store) { QUARANTINES.put(id, store); }
+
+    public static SpamQuarantineStore getSpamQuarantine(String id) { return QUARANTINES.get(id); }
 
     public static CandidateMailbox getCandidateMailbox(String id) {
         CandidateMailbox mailbox = MAILBOXES.get(id);
@@ -50,5 +55,6 @@ public final class FlinkRegistry {
         INBOXES.remove(id);
         SCALE_UP_STATES.remove(id);
         MAILBOXES.remove(id);
+        QUARANTINES.remove(id);
     }
 }

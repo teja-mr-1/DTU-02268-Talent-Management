@@ -1,4 +1,17 @@
 services:
+  dcr-ui:
+    image: talent-dcr-ui:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dcr-ui
+    ports:
+      - "127.0.0.1:4200:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   applications:
     image: talent-applications:local
     build:

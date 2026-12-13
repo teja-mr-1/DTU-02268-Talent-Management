@@ -1,7 +1,7 @@
 package dk.dtu.applications.camunda;
 
+import dk.dtu.applications.config.ActivityConfig;
 import dk.dtu.applications.config.CamundaClientFactory;
-import dk.dtu.applications.config.Settings;
 import dk.dtu.applications.model.HiringRequested;
 import org.apache.flink.api.connector.sink2.Sink;
 import org.apache.flink.api.connector.sink2.SinkWriter;
@@ -18,7 +18,7 @@ public record HiringStartSink(CamundaClientFactory factory) implements Sink<Hiri
 
     @Override public SinkWriter<HiringRequested> createWriter(WriterInitContext context) {
         CamundaClient client = new CamundaClient(factory.create());
-        String processId = Settings.value("HIRING_PROCESS_ID", "hiring-full-professor");
+        String processId = ActivityConfig.camundaHiringProcessId();
         return new SinkWriter<>() {
             @Override public void write(HiringRequested request, Context context) {
                 if (client.createInstance(processId, Map.of(

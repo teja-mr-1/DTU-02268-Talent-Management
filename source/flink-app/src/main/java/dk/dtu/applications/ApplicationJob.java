@@ -2,10 +2,12 @@ package dk.dtu.applications;
 
 import dk.dtu.applications.dcr.ScaleUpRequestedSink;
 import dk.dtu.applications.dcr.DistributionSink;
+import dk.dtu.applications.config.ActivityConfig;
 import dk.dtu.applications.config.Settings;
 import dk.dtu.applications.flink.ApplicationSource;
 import dk.dtu.applications.flink.AssignmentWorkload;
 import dk.dtu.applications.flink.DuplicateApplications;
+import dk.dtu.applications.flink.SpamQuarantineStore;
 import dk.dtu.applications.model.Application;
 import dk.dtu.applications.model.HiringRequested;
 import dk.dtu.applications.model.OfferResponse;
@@ -54,10 +56,13 @@ public class ApplicationJob {
         config.set(RestartStrategyOptions.RESTART_STRATEGY_FIXED_DELAY_DELAY, Duration.ofSeconds(10));
         StreamExecutionEnvironment execution = StreamExecutionEnvironment.createLocalEnvironment(config);
 
-        var outcomes = execution.fromSource(new ApplicationSource<>(inboxId, EventType.APPLICATION, Application.class), WatermarkStrategy.noWatermarks(), "Application inbox")
+        var deduped = execution.fromSource(new ApplicationSource<>(inboxId, EventType.APPLICATION, Application.class), WatermarkStrategy.noWatermarks(), "Application inbox")
             .uid("applications-source")
             .keyBy(DuplicateApplications::extractNameAndPositionKey)
-            .process(new DuplicateApplications()).name("Application duplicate check").uid("application-duplicate-check")
+            .process(new DuplicateApplications()).name("Application duplicate check").uid("application-duplicate-check");
+        deduped.getSideOutput(DuplicateApplications.QUARANTINED_SPAM)
+            .sinkTo(SpamQuarantineStore.sink(inboxId)).name("Quarantine spam application").uid("spam-quarantine");
+        var outcomes = deduped
             .keyBy(value -> "all-applications")
             .process(new RollingHour(inboxId)).name("Rolling hour threshold").uid("rolling-hour");
         // Full professor applications feed the running hiring process; others start application-received.
@@ -112,13 +117,13 @@ public class ApplicationJob {
     // HashMap, not Map.of: Flink copies records with Kryo, which cannot rebuild immutable maps.
     static PublishMessage applicationMessage(ApplicationReceived received) {
         Application application = received.application;
-        return new PublishMessage("application_received", FULL_PROFESSOR, application.applicationId,
+        return new PublishMessage(ActivityConfig.camundaApplicationMessage(), FULL_PROFESSOR, application.applicationId,
             APPLICATION_TTL_MILLIS, new HashMap<>(Map.of("applicant", application.name, "applicationId", application.applicationId)));
     }
 
     /** TTL 0: a response only counts while the process is waiting for it. */
     static PublishMessage offerMessage(OfferResponse response) {
-        return new PublishMessage("offer_response", response.hiringId, null, 0,
+        return new PublishMessage(ActivityConfig.camundaOfferMessage(), response.hiringId, null, 0,
             new HashMap<>(Map.of("offer_accepted", response.accepted, "offer_respondent", response.candidate)));
     }
 

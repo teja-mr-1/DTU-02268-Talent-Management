@@ -1,8 +1,8 @@
 package dk.dtu.applications.camunda;
 
 import org.springframework.stereotype.Component;
+import dk.dtu.applications.config.ActivityConfig;
 import dk.dtu.applications.config.CamundaClientFactory;
-import dk.dtu.applications.config.Settings;
 import dk.dtu.applications.model.ApplicationReceived;
 import org.apache.flink.api.connector.sink2.Sink;
 import org.apache.flink.api.connector.sink2.SinkWriter;
@@ -25,7 +25,7 @@ public final class ApplicationReceivedSink implements Sink<ApplicationReceived> 
 
         @Override public void write(ApplicationReceived event, Context context) {
             camunda.startProcess(event.application, event.count,
-                Settings.value("APPLICATION_PROCESS_ID", "application-received"), ":application");
+                ActivityConfig.camundaApplicationProcessId(), ":application");
         }
 
         @Override public void flush(boolean endOfInput) {}
