@@ -9,6 +9,14 @@ import java.util.Map;
 public final class ActivityConfig {
     private ActivityConfig() {}
 
+    public static String dcrGraphId() {
+        return Settings.value("DCR_GRAPH_ID", "2016808");
+    }
+
+    public static String dcrPendingViewedEventId() {
+        return Settings.value("DCR_PENDING_VIEWED_EVENT_ID", "A1");
+    }
+
     public static String dcrDistributionEventId() {
         return Settings.value("DCR_DISTRIBUTION_EVENT_ID", "A12");
     }
@@ -31,6 +39,8 @@ public final class ActivityConfig {
 
     public static Map<String, String> snapshot() {
         return Map.of(
+            "dcrGraphId", dcrGraphId(),
+            "dcrPendingViewedEventId", dcrPendingViewedEventId(),
             "dcrDistributionEventId", dcrDistributionEventId(),
             "camundaHiringProcessId", camundaHiringProcessId(),
             "camundaApplicationProcessId", camundaApplicationProcessId(),

@@ -7,8 +7,7 @@ public enum EventType {
     HIRING_REQUESTED(HiringRequested.class),
     OUTGOING_MESSAGE(OutgoingMessage.class),
     OFFER_RESPONSE(OfferResponse.class),
-    TRACE_SUBMITTED(TraceSubmission.class),
-    HIRING_TRACE_EVENT(HiringTraceEvent.class);
+    TRACE_SUBMITTED(TraceSubmission.class);
 
     private final Class<?> payloadType;
     EventType(Class<?> payloadType) { this.payloadType = payloadType; }

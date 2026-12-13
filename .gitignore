@@ -28,11 +28,10 @@ ENV/
 source/flink-app/build/
 source/flink-app/.gradle/
 
-# Local embedded Flink checkpoints & generated XES logs
+# Local embedded Flink checkpoints
 /source/flink-app/data/
 /data/
 /.env
-xes-logs/
 
 # Node conformance service build artifacts & fetched dcr-engine sources
 source/conformance-service/node_modules/
