@@ -2,6 +2,7 @@ package dk.dtu.applications.api;
 
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import dk.dtu.applications.config.ActivityConfig;
 import dk.dtu.applications.dcr.DcrClient;
 import dk.dtu.applications.dcr.ScaleUpProcessState;
 import dk.dtu.applications.dcr.ScaleUpProcessState.ActiveSimulation;
@@ -50,10 +51,11 @@ final class ManagerApplicationController {
     List<Object> getPendingApplications() {
         ActiveSimulation simulation = requireActiveSimulation();
         long viewedAt = System.currentTimeMillis();
+        String viewedEventId = ActivityConfig.dcrPendingViewedEventId();
         try {
-            client.executeEvent(simulation.id(), "A1");
+            client.executeEvent(simulation.id(), viewedEventId);
         } catch (RuntimeException failure) {
-            log.error("DCR manager event failed simulationId={} event=A1", simulation.id(), failure);
+            log.error("DCR manager event failed simulationId={} event={}", simulation.id(), viewedEventId, failure);
             throw new ResponseStatusException(
                 HttpStatus.BAD_GATEWAY, "DCR event could not be executed", failure);
         }

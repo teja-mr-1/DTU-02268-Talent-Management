@@ -36,6 +36,7 @@ final class EmbeddedFlink implements ApplicationRunner {
     private final MessagePublishSink messageSink;
     private final CamundaClientFactory camunda;
     private final CandidateMailbox mailbox;
+    private final SpamQuarantineStore quarantine;
     private String inboxId;
     private StreamExecutionEnvironment execution;
     private JobClient job;
@@ -43,7 +44,8 @@ final class EmbeddedFlink implements ApplicationRunner {
 
     EmbeddedFlink(ApplicationInbox inbox, ApplicationContext context, ApplicationReceivedSink applicationSink,
             ScaleUpRequestedSink scaleUpSink, DistributionSink distributionSink, HiringStartSink hiringSink,
-            MessagePublishSink messageSink, CamundaClientFactory camunda, CandidateMailbox mailbox) {
+            MessagePublishSink messageSink, CamundaClientFactory camunda, CandidateMailbox mailbox,
+            SpamQuarantineStore quarantine) {
         this.inbox = inbox;
         this.context = context;
         this.applicationSink = applicationSink;
@@ -53,12 +55,14 @@ final class EmbeddedFlink implements ApplicationRunner {
         this.messageSink = messageSink;
         this.camunda = camunda;
         this.mailbox = mailbox;
+        this.quarantine = quarantine;
     }
 
     @Override public void run(ApplicationArguments args) throws Exception {
         log.info("Starting embedded Flink job");
         inboxId = FlinkRegistry.register(inbox, scaleUpSink.state());
         FlinkRegistry.registerMailbox(inboxId, mailbox);
+        FlinkRegistry.registerQuarantine(inboxId, quarantine);
         execution = ApplicationJob.create(inboxId, applicationSink, scaleUpSink, distributionSink,
             hiringSink, messageSink, new OutgoingMessageSink(camunda, inboxId), new ConformanceSink(camunda));
         job = execution.executeAsync("Talent application intake");
