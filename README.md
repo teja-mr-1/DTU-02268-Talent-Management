@@ -113,3 +113,12 @@ through the applications service:
 
 Mailbox contents live in memory and are lost on restart. Set `CAMUNDA_JOB_WORKER_ENABLED=false` to
 turn off the job worker.
+
+## 8. DCR simulation UI
+
+Run `docker compose up --build -d dcr-ui` and open http://localhost:4200.
+The Angular UI lets you sign in, select simulations, execute enabled actions, and
+finish accepting simulations. Its nginx server proxies DCR API calls and serves
+Angular routes. It also starts as part of the full Compose stack. Stop a local
+Angular development server first if it already occupies port 4200.
+See [DCR UI instructions](source/dcr-ui/README.md).
