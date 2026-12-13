@@ -6,3 +6,7 @@
 .aws
 .codex
 .agents
+
+**/node_modules
+**/dist
+**/.angular
