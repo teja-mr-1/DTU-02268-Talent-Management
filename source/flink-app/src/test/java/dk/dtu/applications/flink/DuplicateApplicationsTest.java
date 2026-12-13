@@ -21,7 +21,7 @@ class DuplicateApplicationsTest {
 
     @Test void normalizesNameCaseAndWhitespaceInKey() {
         Tuple2<String, String> k1 = DuplicateApplications.extractNameAndPositionKey(app("1", "Ada Lovelace", "Full professor"));
-        Tuple2<String, String> k2 = DuplicateApplications.extractNameAndPositionKey(app("2", "  ada lovelace ", "Full professor"));
+        Tuple2<String, String> k2 = DuplicateApplications.extractNameAndPositionKey(app("2", "  ada   lovelace ", "  Full   professor "));
         assertEquals(k1, k2);
     }
 
