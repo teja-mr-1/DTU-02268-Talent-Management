@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dcr:definitions xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:dcr="http://tk/schema/dcr" xmlns:dcrDi="http://tk/schema/dcrDi">
+  <dcr:dcrGraph id="dcrGraph">
+    <dcr:event id="A1" role="Hr manager" description="Check pending applications" included="true" executed="false" pending="true" enabled="true" />
+    <dcr:event id="A2" role="Hr manager" description="Check how many applications can be reviewd before deadline" included="true" executed="false" pending="false" enabled="true" />
+    <dcr:event id="A10" role="Hr manager" description="Find employees with excessive workload" included="true" executed="false" pending="false" enabled="true" />
+    <dcr:event id="A11" role="Hr manager" description="Redisribute applications" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="A12" role="Hr manager" description="Distribute the unassigned applications" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="A15" role="Hr manager" description="Validate and filter applications" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="A16" role="Hr manager" description="Confirm valid application remains" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:event id="A24" role="Hr manager" description="No valid applications left" included="false" executed="false" pending="false" enabled="false" />
+    <dcr:relation id="Relation_condition_A6_A9" type="condition" sourceRef="A6" targetRef="A9" />
+    <dcr:relation id="Relation_condition_A14_A6" type="condition" sourceRef="A14" targetRef="A6" />
+    <dcr:relation id="Relation_condition_A13_A8" type="condition" sourceRef="A13" targetRef="A8" />
+    <dcr:relation id="Relation_condition_A2_A12" type="condition" sourceRef="A2" targetRef="A12" />
+    <dcr:relation id="Relation_response_A6_A9" type="response" sourceRef="A6" targetRef="A9" />
+    <dcr:relation id="Relation_response_A13_A8" type="response" sourceRef="A13" targetRef="A8" />
+    <dcr:relation id="Relation_response_A14_A6" type="response" sourceRef="A14" targetRef="A6" />
+    <dcr:relation id="Relation_response_A14_A7" type="response" sourceRef="A14" targetRef="A7" />
+    <dcr:relation id="Relation_response_A1_A15" type="response" sourceRef="A1" targetRef="A15" />
+    <dcr:relation id="Relation_response_A17_A14" type="response" sourceRef="A17" targetRef="A14" />
+    <dcr:relation id="Relation_response_A19_A21" type="response" sourceRef="A19" targetRef="A21" />
+    <dcr:relation id="Relation_response_A15_A24" type="response" sourceRef="A15" targetRef="A24" />
+    <dcr:relation id="Relation_response_A15_A16" type="response" sourceRef="A15" targetRef="A16" />
+    <dcr:relation id="Relation_response_A16_A12" type="response" sourceRef="A16" targetRef="A12" />
+    <dcr:relation id="Relation_exclude_A11_A11" type="exclude" sourceRef="A11" targetRef="A11" />
+    <dcr:relation id="Relation_exclude_A13_A9" type="exclude" sourceRef="A13" targetRef="A9" />
+    <dcr:relation id="Relation_exclude_A15_A15" type="exclude" sourceRef="A15" targetRef="A15" />
+    <dcr:relation id="Relation_exclude_A24_A16" type="exclude" sourceRef="A24" targetRef="A16" />
+    <dcr:relation id="Relation_exclude_A16_A24" type="exclude" sourceRef="A16" targetRef="A24" />
+    <dcr:relation id="Relation_exclude_A24_A24" type="exclude" sourceRef="A24" targetRef="A24" />
+    <dcr:relation id="Relation_exclude_A16_A16" type="exclude" sourceRef="A16" targetRef="A16" />
+    <dcr:relation id="Relation_exclude_A12_A12" type="exclude" sourceRef="A12" targetRef="A12" />
+    <dcr:relation id="Relation_include_A10_A11" type="include" sourceRef="A10" targetRef="A11" />
+    <dcr:relation id="Relation_include_A14_A6" type="include" sourceRef="A14" targetRef="A6" />
+    <dcr:relation id="Relation_include_A7_A13" type="include" sourceRef="A7" targetRef="A13" />
+    <dcr:relation id="Relation_include_A13_A8" type="include" sourceRef="A13" targetRef="A8" />
+    <dcr:relation id="Relation_include_A6_A9" type="include" sourceRef="A6" targetRef="A9" />
+    <dcr:relation id="Relation_include_A1_A15" type="include" sourceRef="A1" targetRef="A15" />
+    <dcr:relation id="Relation_include_A15_A16" type="include" sourceRef="A15" targetRef="A16" />
+    <dcr:relation id="Relation_include_A17_A14" type="include" sourceRef="A17" targetRef="A14" />
+    <dcr:relation id="Relation_include_A9_A12" type="include" sourceRef="A9" targetRef="A12" />
+    <dcr:relation id="Relation_include_A9_A11" type="include" sourceRef="A9" targetRef="A11" />
+    <dcr:relation id="Relation_include_A18_A19" type="include" sourceRef="A18" targetRef="A19" />
+    <dcr:relation id="Relation_include_A19_A21" type="include" sourceRef="A19" targetRef="A21" />
+    <dcr:relation id="Relation_include_A15_A24" type="include" sourceRef="A15" targetRef="A24" />
+    <dcr:relation id="Relation_include_A16_A12" type="include" sourceRef="A16" targetRef="A12" />
+    <dcr:relation id="Relation_include_A14_A7" type="include" sourceRef="A14" targetRef="A7" />
+    <dcr:relation id="Relation_milestone_A7_A9" type="milestone" sourceRef="A7" targetRef="A9" />
+    <dcr:subProcess id="SubProcess_0dthhdp" included="true" executed="false" pending="false" enabled="false">
+      <dcr:event id="A20" role="Recrutiment owner" description="Approve extended review deadline " included="false" executed="false" pending="false" enabled="false" />
+      <dcr:event id="A4" role="Hr manager" description="Ask another department for assistance" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_exclude_A20_A20" type="exclude" sourceRef="A20" targetRef="A20" />
+      <dcr:event id="A21" role="Recrutiment owner" description="Reject extended review deadline" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_020u7bi" type="exclude" sourceRef="A21" targetRef="A21" />
+      <dcr:event id="A6" role="Hr manager" description="Check conflict of interest and qualification of the assisting employees" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_exclude_A6_A6" type="exclude" sourceRef="A6" targetRef="A6" />
+      <dcr:event id="A14" role="Another department manager" description="Assign employees to help with applications" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_exclude_A14_A14" type="exclude" sourceRef="A14" targetRef="A14" />
+      <dcr:event id="A7" role="Recruinment comitee" description="Review evaluation criteria" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_07w7rjw" type="exclude" sourceRef="A7" targetRef="A7" />
+      <dcr:event id="A13" role="Recruinment comitee" description="Decide to update guidelines" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_exclude_A13_A13" type="exclude" sourceRef="A13" targetRef="A13" />
+      <dcr:event id="A19" role="Hr manager" description="Request an extended review deadline" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_exclude_A19_A19" type="exclude" sourceRef="A19" targetRef="A19" />
+      <dcr:event id="A23" role="Hr manager" description="Confirm shortage resolution" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:event id="A22" role="Hr manager" description="Escalate staffing shortage" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:event id="A18" role="Another department manager" description="Decline assistance — no capacity" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:event id="A17" role="Another department manager" description="Confirm assistance available" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_response_A22_A23" type="response" sourceRef="A22" targetRef="A23" />
+      <dcr:relation id="Relation_exclude_A23_A23" type="exclude" sourceRef="A23" targetRef="A23" />
+      <dcr:relation id="Relation_include_A22_A23" type="include" sourceRef="A22" targetRef="A23" />
+      <dcr:relation id="Relation_exclude_A22_A22" type="exclude" sourceRef="A22" targetRef="A22" />
+      <dcr:relation id="Relation_include_A18_A22" type="include" sourceRef="A18" targetRef="A22" />
+      <dcr:relation id="Relation_exclude_A17_A18" type="exclude" sourceRef="A17" targetRef="A18" />
+      <dcr:relation id="Relation_exclude_A18_A18" type="exclude" sourceRef="A18" targetRef="A18" />
+      <dcr:relation id="Relation_exclude_A18_A17" type="exclude" sourceRef="A18" targetRef="A17" />
+      <dcr:relation id="Relation_exclude_A17_A17" type="exclude" sourceRef="A17" targetRef="A17" />
+      <dcr:event id="A8" role="Recruinment comitee" description="Update the evaluation guidelines" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:event id="A9" role="Hr manager" description="Organize a training session" included="false" executed="false" pending="false" enabled="false" />
+      <dcr:relation id="Relation_exclude_A8_A8" type="exclude" sourceRef="A8" targetRef="A8" />
+      <dcr:relation id="Relation_response_A8_A9" type="response" sourceRef="A8" targetRef="A9" />
+      <dcr:relation id="Relation_include_A8_A9" type="include" sourceRef="A8" targetRef="A9" />
+      <dcr:relation id="Relation_exclude_A9_A9" type="exclude" sourceRef="A9" targetRef="A9" />
+    </dcr:subProcess>
+    <dcr:relation id="Relation_exclude_A20_A21" type="exclude" sourceRef="A20" targetRef="A21" />
+    <dcr:relation id="Relation_include_A19_A20" type="include" sourceRef="A19" targetRef="A20" />
+    <dcr:relation id="Relation_exclude_A21_A20" type="exclude" sourceRef="A21" targetRef="A20" />
+    <dcr:relation id="Relation_response_A19_A20" type="response" sourceRef="A19" targetRef="A20" />
+    <dcr:relation id="Relation_include_A4_A18" type="include" sourceRef="A4" targetRef="A18" />
+    <dcr:relation id="Relation_include_A4_A17" type="include" sourceRef="A4" targetRef="A17" />
+    <dcr:relation id="Relation_response_A4_A18" type="response" sourceRef="A4" targetRef="A18" />
+    <dcr:relation id="Relation_response_A4_A17" type="response" sourceRef="A4" targetRef="A17" />
+    <dcr:relation id="Relation_include_A16_A4" type="include" sourceRef="A16" targetRef="A4" />
+    <dcr:relation id="Relation_condition_A2_A4" type="condition" sourceRef="A2" targetRef="A4" />
+    <dcr:relation id="Relation_0b41kvk" type="milestone" sourceRef="SubProcess_0dthhdp" targetRef="A12" />
+  </dcr:dcrGraph>
+  <dcrDi:dcrRootBoard id="RootBoard">
+    <dcrDi:dcrPlane id="Plane" boardElement="dcrGraph">
+      <dcrDi:dcrShape id="SubProcess_0dthhdp_di" boardElement="SubProcess_0dthhdp">
+        <dc:Bounds x="1030" y="-120" width="1110" height="1368" />
+      </dcrDi:dcrShape>
+      <dcrDi:relation id="Relation_exclude_A20_A20_di" boardElement="Relation_exclude_A20_A20">
+        <dcrDi:waypoint x="2030" y="160" />
+        <dcrDi:waypoint x="2030" y="185" />
+        <dcrDi:waypoint x="2070" y="185" />
+        <dcrDi:waypoint x="2070" y="125" />
+        <dcrDi:waypoint x="2040" y="125" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_020u7bi_di" boardElement="Relation_020u7bi">
+        <dcrDi:waypoint x="1985" y="410" />
+        <dcrDi:waypoint x="1985" y="430" />
+        <dcrDi:waypoint x="2070" y="430" />
+        <dcrDi:waypoint x="2070" y="390" />
+        <dcrDi:waypoint x="2050" y="390" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A6_A6_di" boardElement="Relation_exclude_A6_A6">
+        <dcrDi:waypoint x="1840" y="570" />
+        <dcrDi:waypoint x="1840" y="595" />
+        <dcrDi:waypoint x="1860" y="595" />
+        <dcrDi:waypoint x="1860" y="535" />
+        <dcrDi:waypoint x="1850" y="535" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A14_A14_di" boardElement="Relation_exclude_A14_A14">
+        <dcrDi:waypoint x="1610" y="570" />
+        <dcrDi:waypoint x="1610" y="595" />
+        <dcrDi:waypoint x="1495" y="595" />
+        <dcrDi:waypoint x="1495" y="535" />
+        <dcrDi:waypoint x="1520" y="535" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A13_A13_di" boardElement="Relation_exclude_A13_A13">
+        <dcrDi:waypoint x="1590" y="1170" />
+        <dcrDi:waypoint x="1590" y="1195" />
+        <dcrDi:waypoint x="1475" y="1195" />
+        <dcrDi:waypoint x="1475" y="1135" />
+        <dcrDi:waypoint x="1500" y="1135" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A19_A19_di" boardElement="Relation_exclude_A19_A19">
+        <dcrDi:waypoint x="1720" y="240" />
+        <dcrDi:waypoint x="1720" y="265" />
+        <dcrDi:waypoint x="1605" y="265" />
+        <dcrDi:waypoint x="1605" y="205" />
+        <dcrDi:waypoint x="1630" y="205" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A22_A23_di" boardElement="Relation_response_A22_A23">
+        <dcrDi:waypoint x="1320" y="35" />
+        <dcrDi:waypoint x="1230" y="35" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A23_A23_di" boardElement="Relation_exclude_A23_A23">
+        <dcrDi:waypoint x="1190" y="100" />
+        <dcrDi:waypoint x="1190" y="125" />
+        <dcrDi:waypoint x="1075" y="125" />
+        <dcrDi:waypoint x="1075" y="65" />
+        <dcrDi:waypoint x="1100" y="65" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A22_A23_di" boardElement="Relation_include_A22_A23">
+        <dcrDi:waypoint x="1320" y="15" />
+        <dcrDi:waypoint x="1230" y="15" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A22_A22_di" boardElement="Relation_exclude_A22_A22">
+        <dcrDi:waypoint x="1350" y="100" />
+        <dcrDi:waypoint x="1350" y="125" />
+        <dcrDi:waypoint x="1295" y="125" />
+        <dcrDi:waypoint x="1295" y="65" />
+        <dcrDi:waypoint x="1320" y="65" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A18_A22_di" boardElement="Relation_include_A18_A22">
+        <dcrDi:waypoint x="1385" y="175" />
+        <dcrDi:waypoint x="1385" y="100" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A17_A18_di" boardElement="Relation_exclude_A17_A18">
+        <dcrDi:waypoint x="1385" y="410" />
+        <dcrDi:waypoint x="1385" y="325" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A18_A18_di" boardElement="Relation_exclude_A18_A18">
+        <dcrDi:waypoint x="1330" y="325" />
+        <dcrDi:waypoint x="1330" y="350" />
+        <dcrDi:waypoint x="1295" y="350" />
+        <dcrDi:waypoint x="1295" y="290" />
+        <dcrDi:waypoint x="1320" y="290" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A18_A17_di" boardElement="Relation_exclude_A18_A17">
+        <dcrDi:waypoint x="1410" y="325" />
+        <dcrDi:waypoint x="1410" y="410" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A17_A17_di" boardElement="Relation_exclude_A17_A17">
+        <dcrDi:waypoint x="1410" y="560" />
+        <dcrDi:waypoint x="1410" y="585" />
+        <dcrDi:waypoint x="1295" y="585" />
+        <dcrDi:waypoint x="1295" y="540" />
+        <dcrDi:waypoint x="1320" y="540" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A8_A9_di" boardElement="Relation_response_A8_A9">
+        <dcrDi:waypoint x="1775" y="1020" />
+        <dcrDi:waypoint x="1775" y="950" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A8_A9_di" boardElement="Relation_include_A8_A9">
+        <dcrDi:waypoint x="1795" y="1020" />
+        <dcrDi:waypoint x="1795" y="950" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A9_A9_di" boardElement="Relation_exclude_A9_A9">
+        <dcrDi:waypoint x="1810" y="950" />
+        <dcrDi:waypoint x="1810" y="975" />
+        <dcrDi:waypoint x="1860" y="975" />
+        <dcrDi:waypoint x="1860" y="915" />
+        <dcrDi:waypoint x="1850" y="915" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A8_A8_di" boardElement="Relation_exclude_A8_A8">
+        <dcrDi:waypoint x="1810" y="1170" />
+        <dcrDi:waypoint x="1810" y="1195" />
+        <dcrDi:waypoint x="1695" y="1195" />
+        <dcrDi:waypoint x="1695" y="1135" />
+        <dcrDi:waypoint x="1720" y="1135" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_07w7rjw_di" boardElement="Relation_07w7rjw">
+        <dcrDi:waypoint x="1540" y="830" />
+        <dcrDi:waypoint x="1540" y="850" />
+        <dcrDi:waypoint x="1500" y="850" />
+        <dcrDi:waypoint x="1500" y="755" />
+        <dcrDi:waypoint x="1520" y="755" />
+      </dcrDi:relation>
+      <dcrDi:dcrShape id="A4_di" boardElement="A4">
+        <dc:Bounds x="1070" y="380" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A20_di" boardElement="A20">
+        <dc:Bounds x="1910" y="10" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A21_di" boardElement="A21">
+        <dc:Bounds x="1920" y="260" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A6_di" boardElement="A6">
+        <dc:Bounds x="1720" y="420" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A14_di" boardElement="A14">
+        <dc:Bounds x="1520" y="420" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A13_di" boardElement="A13">
+        <dc:Bounds x="1500" y="1020" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A19_di" boardElement="A19">
+        <dc:Bounds x="1630" y="90" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A23_di" boardElement="A23">
+        <dc:Bounds x="1100" y="-50" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A22_di" boardElement="A22">
+        <dc:Bounds x="1320" y="-50" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A18_di" boardElement="A18">
+        <dc:Bounds x="1320" y="175" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A17_di" boardElement="A17">
+        <dc:Bounds x="1320" y="410" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A9_di" boardElement="A9">
+        <dc:Bounds x="1720" y="800" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A8_di" boardElement="A8">
+        <dc:Bounds x="1720" y="1020" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A7_di" boardElement="A7">
+        <dc:Bounds x="1520" y="680" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:relation id="Relation_include_A16_A4_di" boardElement="Relation_include_A16_A4">
+        <dcrDi:waypoint x="830" y="460" />
+        <dcrDi:waypoint x="1070" y="460" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A16_A12_di" boardElement="Relation_include_A16_A12">
+        <dcrDi:waypoint x="755" y="570" />
+        <dcrDi:waypoint x="755" y="810" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A15_A24_di" boardElement="Relation_include_A15_A24">
+        <dcrDi:waypoint x="576" y="420" />
+        <dcrDi:waypoint x="576" y="365" />
+        <dcrDi:waypoint x="686" y="365" />
+        <dcrDi:waypoint x="686" y="310" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A9_A11_di" boardElement="Relation_include_A9_A11">
+        <dcrDi:waypoint x="1850" y="875" />
+        <dcrDi:waypoint x="2200" y="875" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A9_A12_di" boardElement="Relation_include_A9_A12">
+        <dcrDi:waypoint x="1720" y="865" />
+        <dcrDi:waypoint x="830" y="865" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A15_A16_di" boardElement="Relation_include_A15_A16">
+        <dcrDi:waypoint x="630" y="505" />
+        <dcrDi:waypoint x="700" y="505" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A1_A15_di" boardElement="Relation_include_A1_A15">
+        <dcrDi:waypoint x="380" y="505" />
+        <dcrDi:waypoint x="500" y="505" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A16_A16_di" boardElement="Relation_exclude_A16_A16">
+        <dcrDi:waypoint x="738" y="570" />
+        <dcrDi:waypoint x="720" y="595" />
+        <dcrDi:waypoint x="675" y="595" />
+        <dcrDi:waypoint x="675" y="535" />
+        <dcrDi:waypoint x="700" y="535" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A16_A24_di" boardElement="Relation_exclude_A16_A24">
+        <dcrDi:waypoint x="710" y="420" />
+        <dcrDi:waypoint x="710" y="310" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A24_A16_di" boardElement="Relation_exclude_A24_A16">
+        <dcrDi:waypoint x="730" y="310" />
+        <dcrDi:waypoint x="730" y="420" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A15_A15_di" boardElement="Relation_exclude_A15_A15">
+        <dcrDi:waypoint x="590" y="570" />
+        <dcrDi:waypoint x="590" y="595" />
+        <dcrDi:waypoint x="475" y="595" />
+        <dcrDi:waypoint x="475" y="535" />
+        <dcrDi:waypoint x="500" y="535" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A16_A12_di" boardElement="Relation_response_A16_A12">
+        <dcrDi:waypoint x="775" y="570" />
+        <dcrDi:waypoint x="775" y="810" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A15_A16_di" boardElement="Relation_response_A15_A16">
+        <dcrDi:waypoint x="630" y="485" />
+        <dcrDi:waypoint x="700" y="485" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A15_A24_di" boardElement="Relation_response_A15_A24">
+        <dcrDi:waypoint x="554" y="420" />
+        <dcrDi:waypoint x="554" y="340" />
+        <dcrDi:waypoint x="664" y="340" />
+        <dcrDi:waypoint x="664" y="310" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A1_A15_di" boardElement="Relation_response_A1_A15">
+        <dcrDi:waypoint x="380" y="485" />
+        <dcrDi:waypoint x="500" y="485" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_condition_A2_A12_di" boardElement="Relation_condition_A2_A12">
+        <dcrDi:waypoint x="945" y="720" />
+        <dcrDi:waypoint x="945" y="840" />
+        <dcrDi:waypoint x="830" y="840" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_condition_A2_A4_di" boardElement="Relation_condition_A2_A4">
+        <dcrDi:waypoint x="1010" y="634" />
+        <dcrDi:waypoint x="1110" y="634" />
+        <dcrDi:waypoint x="1110" y="530" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A24_A24_di" boardElement="Relation_exclude_A24_A24">
+        <dcrDi:waypoint x="610" y="220" />
+        <dcrDi:waypoint x="585" y="220" />
+        <dcrDi:waypoint x="585" y="260" />
+        <dcrDi:waypoint x="610" y="260" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A12_A12_di" boardElement="Relation_exclude_A12_A12">
+        <dcrDi:waypoint x="790" y="960" />
+        <dcrDi:waypoint x="790" y="985" />
+        <dcrDi:waypoint x="675" y="985" />
+        <dcrDi:waypoint x="675" y="925" />
+        <dcrDi:waypoint x="700" y="925" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A10_A11_di" boardElement="Relation_include_A10_A11">
+        <dcrDi:waypoint x="2265" y="620" />
+        <dcrDi:waypoint x="2265" y="820" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A11_A11_di" boardElement="Relation_exclude_A11_A11">
+        <dcrDi:waypoint x="2290" y="970" />
+        <dcrDi:waypoint x="2290" y="995" />
+        <dcrDi:waypoint x="2175" y="995" />
+        <dcrDi:waypoint x="2175" y="935" />
+        <dcrDi:waypoint x="2200" y="935" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_0b41kvk_di" boardElement="Relation_0b41kvk">
+        <dcrDi:waypoint x="1030" y="940" />
+        <dcrDi:waypoint x="830" y="940" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A4_A18_di" boardElement="Relation_include_A4_A18">
+        <dcrDi:waypoint x="1200" y="455" />
+        <dcrDi:waypoint x="1275" y="455" />
+        <dcrDi:waypoint x="1275" y="264" />
+        <dcrDi:waypoint x="1320" y="264" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A4_A17_di" boardElement="Relation_include_A4_A17">
+        <dcrDi:waypoint x="1200" y="500" />
+        <dcrDi:waypoint x="1255" y="500" />
+        <dcrDi:waypoint x="1255" y="510" />
+        <dcrDi:waypoint x="1320" y="510" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A4_A18_di" boardElement="Relation_response_A4_A18">
+        <dcrDi:waypoint x="1200" y="441" />
+        <dcrDi:waypoint x="1230" y="441" />
+        <dcrDi:waypoint x="1230" y="236" />
+        <dcrDi:waypoint x="1320" y="236" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A4_A17_di" boardElement="Relation_response_A4_A17">
+        <dcrDi:waypoint x="1200" y="475" />
+        <dcrDi:waypoint x="1255" y="475" />
+        <dcrDi:waypoint x="1255" y="485" />
+        <dcrDi:waypoint x="1320" y="485" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A19_A20_di" boardElement="Relation_include_A19_A20">
+        <dcrDi:waypoint x="1760" y="150" />
+        <dcrDi:waypoint x="1840" y="150" />
+        <dcrDi:waypoint x="1840" y="95" />
+        <dcrDi:waypoint x="1910" y="95" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A21_A20_di" boardElement="Relation_exclude_A21_A20">
+        <dcrDi:waypoint x="1985" y="260" />
+        <dcrDi:waypoint x="1985" y="210" />
+        <dcrDi:waypoint x="1975" y="210" />
+        <dcrDi:waypoint x="1975" y="160" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A19_A20_di" boardElement="Relation_response_A19_A20">
+        <dcrDi:waypoint x="1760" y="120" />
+        <dcrDi:waypoint x="1790" y="120" />
+        <dcrDi:waypoint x="1790" y="40" />
+        <dcrDi:waypoint x="1910" y="40" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A20_A21_di" boardElement="Relation_exclude_A20_A21">
+        <dcrDi:waypoint x="2000" y="160" />
+        <dcrDi:waypoint x="2000" y="210" />
+        <dcrDi:waypoint x="2010" y="210" />
+        <dcrDi:waypoint x="2010" y="260" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A19_A21_di" boardElement="Relation_response_A19_A21">
+        <dcrDi:waypoint x="1760" y="190" />
+        <dcrDi:waypoint x="1790" y="210" />
+        <dcrDi:waypoint x="1790" y="325" />
+        <dcrDi:waypoint x="1920" y="325" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A19_A21_di" boardElement="Relation_include_A19_A21">
+        <dcrDi:waypoint x="1760" y="175" />
+        <dcrDi:waypoint x="1830" y="175" />
+        <dcrDi:waypoint x="1830" y="300" />
+        <dcrDi:waypoint x="1920" y="300" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_condition_A14_A6_di" boardElement="Relation_condition_A14_A6">
+        <dcrDi:waypoint x="1650" y="465" />
+        <dcrDi:waypoint x="1720" y="465" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A14_A6_di" boardElement="Relation_response_A14_A6">
+        <dcrDi:waypoint x="1650" y="485" />
+        <dcrDi:waypoint x="1720" y="485" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A14_A6_di" boardElement="Relation_include_A14_A6">
+        <dcrDi:waypoint x="1650" y="505" />
+        <dcrDi:waypoint x="1720" y="505" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_condition_A6_A9_di" boardElement="Relation_condition_A6_A9">
+        <dcrDi:waypoint x="1815" y="570" />
+        <dcrDi:waypoint x="1815" y="800" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A6_A9_di" boardElement="Relation_response_A6_A9">
+        <dcrDi:waypoint x="1795" y="570" />
+        <dcrDi:waypoint x="1795" y="800" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A6_A9_di" boardElement="Relation_include_A6_A9">
+        <dcrDi:waypoint x="1775" y="570" />
+        <dcrDi:waypoint x="1775" y="800" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A17_A14_di" boardElement="Relation_response_A17_A14">
+        <dcrDi:waypoint x="1450" y="475" />
+        <dcrDi:waypoint x="1485" y="475" />
+        <dcrDi:waypoint x="1485" y="485" />
+        <dcrDi:waypoint x="1520" y="485" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A17_A14_di" boardElement="Relation_include_A17_A14">
+        <dcrDi:waypoint x="1450" y="495" />
+        <dcrDi:waypoint x="1485" y="495" />
+        <dcrDi:waypoint x="1485" y="505" />
+        <dcrDi:waypoint x="1520" y="505" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A14_A7_di" boardElement="Relation_response_A14_A7">
+        <dcrDi:waypoint x="1585" y="570" />
+        <dcrDi:waypoint x="1585" y="680" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A14_A7_di" boardElement="Relation_include_A14_A7">
+        <dcrDi:waypoint x="1560" y="570" />
+        <dcrDi:waypoint x="1560" y="680" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A7_A13_di" boardElement="Relation_include_A7_A13">
+        <dcrDi:waypoint x="1565" y="830" />
+        <dcrDi:waypoint x="1565" y="1020" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_condition_A13_A8_di" boardElement="Relation_condition_A13_A8">
+        <dcrDi:waypoint x="1630" y="1075" />
+        <dcrDi:waypoint x="1720" y="1075" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_response_A13_A8_di" boardElement="Relation_response_A13_A8">
+        <dcrDi:waypoint x="1630" y="1095" />
+        <dcrDi:waypoint x="1720" y="1095" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_exclude_A13_A9_di" boardElement="Relation_exclude_A13_A9">
+        <dcrDi:waypoint x="1630" y="1050" />
+        <dcrDi:waypoint x="1680" y="1050" />
+        <dcrDi:waypoint x="1680" y="920" />
+        <dcrDi:waypoint x="1720" y="920" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A13_A8_di" boardElement="Relation_include_A13_A8">
+        <dcrDi:waypoint x="1630" y="1115" />
+        <dcrDi:waypoint x="1720" y="1115" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_include_A18_A19_di" boardElement="Relation_include_A18_A19">
+        <dcrDi:waypoint x="1450" y="250" />
+        <dcrDi:waypoint x="1530" y="250" />
+        <dcrDi:waypoint x="1530" y="165" />
+        <dcrDi:waypoint x="1630" y="165" />
+      </dcrDi:relation>
+      <dcrDi:relation id="Relation_milestone_A7_A9_di" boardElement="Relation_milestone_A7_A9">
+        <dcrDi:waypoint x="1650" y="768" />
+        <dcrDi:waypoint x="1670" y="768" />
+        <dcrDi:waypoint x="1670" y="888" />
+        <dcrDi:waypoint x="1720" y="888" />
+      </dcrDi:relation>
+      <dcrDi:dcrShape id="A1_di" boardElement="A1">
+        <dc:Bounds x="250" y="420" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A15_di" boardElement="A15">
+        <dc:Bounds x="500" y="420" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A16_di" boardElement="A16">
+        <dc:Bounds x="700" y="420" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A24_di" boardElement="A24">
+        <dc:Bounds x="610" y="160" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A12_di" boardElement="A12">
+        <dc:Bounds x="700" y="810" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A10_di" boardElement="A10">
+        <dc:Bounds x="2200" y="470" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A11_di" boardElement="A11">
+        <dc:Bounds x="2200" y="820" width="130" height="150" />
+      </dcrDi:dcrShape>
+      <dcrDi:dcrShape id="A2_di" boardElement="A2">
+        <dc:Bounds x="880" y="570" width="130" height="150" />
+      </dcrDi:dcrShape>
+    </dcrDi:dcrPlane>
+  </dcrDi:dcrRootBoard>
+</dcr:definitions>
