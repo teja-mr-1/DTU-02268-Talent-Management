@@ -3,6 +3,7 @@ package dk.dtu.applications.camunda;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -67,6 +68,36 @@ public final class CamundaClient {
         } else if (!ok(status)) {
             throw new IllegalStateException("Camunda rejected job completion jobKey=" + jobKey + " status=" + status);
         }
+    }
+
+    /**
+     * Completed element instances of a process instance, as Camunda's secondary storage (Elasticsearch) has them.
+     * Unordered: the caller sorts by {@code endDate}.
+     */
+    public List<JsonNode> completedElementInstances(long processInstanceKey) {
+        JsonNode response = client.post().uri("/element-instances/search").body(Map.of(
+                "filter", Map.of("processInstanceKey", String.valueOf(processInstanceKey), "state", "COMPLETED"),
+                "page", Map.of("limit", 1000)))
+            .retrieve().body(JsonNode.class);
+        List<JsonNode> items = new ArrayList<>();
+        if (response != null && response.has("items")) response.get("items").forEach(items::add);
+        return items;
+    }
+
+    /** True once an element instance has been exported to secondary storage (search answers 404 before that). */
+    public boolean elementInstanceVisible(long elementInstanceKey) {
+        int status = client.get().uri("/element-instances/{key}", elementInstanceKey)
+            .exchange((request, response) -> response.getStatusCode().value());
+        if (status == 404) return false;
+        if (!ok(status)) throw new IllegalStateException("Camunda element instance lookup failed key="
+            + elementInstanceKey + " status=" + status);
+        return true;
+    }
+
+    /** The deployed BPMN XML of a process definition. */
+    public String processDefinitionXml(long processDefinitionKey) {
+        return client.get().uri("/process-definitions/{key}/xml", processDefinitionKey)
+            .accept(MediaType.TEXT_XML, MediaType.APPLICATION_XML).retrieve().body(String.class);
     }
 
     private int post(String uri, Object body) {

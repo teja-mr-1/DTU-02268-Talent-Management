@@ -10,7 +10,6 @@ import dk.dtu.applications.model.EventType;
 import dk.dtu.applications.model.IntakeEvent;
 import dk.dtu.applications.model.OutgoingMessage;
 import dk.dtu.applications.model.TraceSubmission;
-import dk.dtu.applications.model.TraceSubmission.TraceEntry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
@@ -36,7 +35,7 @@ public final class JobPoller implements SmartLifecycle {
     private static final List<JobType> JOB_TYPES = List.of(
         new JobType(SEND_MESSAGE, List.of("recipient", "hiring_id", "correlation_key", "payload"),
             job -> new IntakeEvent<>(EventType.OUTGOING_MESSAGE, toMessage(job))),
-        new JobType(CHECK_CONFORMANCE, List.of("hiring_id", "dcr_trace"),
+        new JobType(CHECK_CONFORMANCE, List.of("hiring_id"),
             job -> new IntakeEvent<>(EventType.TRACE_SUBMITTED, toTraceSubmission(job))));
     private static final ObjectMapper JSON = new ObjectMapper();
     private final ApplicationInbox inbox;
@@ -116,10 +115,9 @@ public final class JobPoller implements SmartLifecycle {
         var submission = new TraceSubmission();
         submission.jobKey = job.path("jobKey").asLong();
         submission.processInstanceKey = job.path("processInstanceKey").asLong();
+        submission.processDefinitionKey = job.path("processDefinitionKey").asLong();
+        submission.elementInstanceKey = job.path("elementInstanceKey").asLong();
         submission.hiringId = text(variables, "hiring_id");
-        for (JsonNode event : variables.path("dcr_trace")) {
-            submission.events.add(new TraceEntry(text(event, "activity"), text(event, "role"), text(event, "timestamp")));
-        }
         return submission;
     }
 

@@ -100,14 +100,15 @@ through the applications service:
 - **Offer:** the candidate accepts or rejects on `/candidate.html` → `POST /api/offers/response` →
   message `offer_response` (correlated on `hiring_id`, variable `offer_accepted`).
 
-- **Conformance trace:** each instance builds its own DCR trace in process variable `dcr_trace`
-  (`[{activity, role, timestamp}]`, initialised at the start event). Key elements append to it in their
-  output mappings, using the exact `description`/`role` of an event in
-  `models/dcr/hiring_full_professor_compliance.xml`. Multi-instance tasks log through the throw event
-  that follows them, so the event is logged once rather than once per candidate. Because an output mapping
-  stops Zeebe from merging a task's own variables automatically, those tasks also map their form/message
-  variables explicitly. Both end paths run "Submit trace for conformance check" (job type `check-conformance`):
-  Flink builds an XES log (trace `hiring-<hiring_id>`), checks it against the DCR model (`HIRING_DCR_MODEL`,
+- **Conformance trace:** read from Camunda's own history, not a process variable. BPMN elements that count
+  as a DCR activity carry zeebe extension properties `dcr-activity` and `dcr-role`, set to the exact
+  `description`/`role` of an event in `models/dcr/hiring_full_professor_compliance.xml`. Decision outcomes
+  are marked by intermediate throw events on the outgoing branch, and multi-instance tasks by the throw
+  event that follows them, so each is logged once. Both end paths run "Submit trace for conformance check"
+  (job type `check-conformance`): Flink waits until Camunda's search API shows that task, reads the
+  instance's completed elements (`POST /v2/element-instances/search`) and the mapping from the deployed BPMN
+  (`GET /v2/process-definitions/{key}/xml`), and orders them by `endDate`. It then
+  builds an XES log (trace `hiring-<hiring_id>`), checks it against the DCR model (`HIRING_DCR_MODEL`,
   copied into the image) and completes the job with variable `conformance_result`
   (`conformant`, `violating`, `details`, …).
 
