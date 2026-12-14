@@ -46,7 +46,7 @@ public final class FlinkRegistry {
         return state;
     }
 
-    static ApplicationInbox getApplicationInbox(String id) {
+    public static ApplicationInbox getApplicationInbox(String id) {
         ApplicationInbox inbox = INBOXES.get(id);
         if (inbox == null) throw new IllegalStateException("Inbox not found; this source requires local embedded execution");
         return inbox;

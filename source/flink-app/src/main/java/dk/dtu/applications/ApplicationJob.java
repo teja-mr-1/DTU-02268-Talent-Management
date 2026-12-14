@@ -1,5 +1,6 @@
 package dk.dtu.applications;
 
+import dk.dtu.applications.flink.FlinkRegistry;
 import dk.dtu.applications.dcr.ScaleUpRequestedSink;
 import dk.dtu.applications.dcr.DistributionSink;
 import dk.dtu.applications.config.ActivityConfig;
@@ -63,6 +64,10 @@ public class ApplicationJob {
         deduped.getSideOutput(DuplicateApplications.QUARANTINED_SPAM)
             .sinkTo(SpamQuarantineStore.sink(inboxId)).name("Quarantine spam application").uid("spam-quarantine");
         var outcomes = deduped
+            .map(application -> {
+                FlinkRegistry.getApplicationInbox(inboxId).recordPending(application);
+                return application;
+            }).returns(Application.class).name("Record pending application").uid("record-pending-application")
             .keyBy(value -> "all-applications")
             .process(new RollingHour(inboxId)).name("Rolling hour threshold").uid("rolling-hour");
         // Full professor applications feed the running hiring process; others start application-received.
@@ -81,7 +86,7 @@ public class ApplicationJob {
             .uid("distribution-source")
             .keyBy(distribution -> "all-distributions")
             .process(new AssignmentWorkload()).name("Analyze assignment workload").uid("assignment-workload")
-            .sinkTo(distributionSink).name("Execute DCR distribution").uid("dcr-distribution");
+            .sinkTo(distributionSink.forInbox(inboxId)).name("Execute DCR distribution").uid("dcr-distribution");
 
         execution.fromSource(new ApplicationSource<>(inboxId, EventType.PENDING_APPLICATIONS_VIEWED, PendingApplicationsViewed.class),
                 WatermarkStrategy.noWatermarks(), "Pending application views")

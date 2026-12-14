@@ -37,14 +37,17 @@ DTU-02268-Talent-Management/
 ## 4. Manager demo
 
 With the applications service running, open `http://localhost:8090/manager.html`.
-The overview shows six hardcoded pending applications and counts by position.
-“Distribute applications” opens `/distribution.html`, where those same applications
-each have an employee dropdown. “Confirm distribution” sends the selected reviewers.
+The overview and distribution pages load real intake applications after Flink's duplicate
+check. Quarantined submissions are excluded. Counts include every supported position.
 
-The overview calls `GET /applications?status=pending`, executing DCR event `A1`
-and returning an empty JSON array. Confirmation calls `PUT /applications/distribute`,
-which queues the assignments and returns HTTP 202. Flink analyzes employee workloads
-before executing DCR event `A12`. The UI still uses shared sample data.
+The overview calls `GET /applications?status=pending`; if a scale-up simulation is active,
+this also executes DCR event `A1` and queues the first-view timing event. Without an active
+simulation, applications are still visible. The distribution page reads
+`GET /applications/pending` without executing another DCR event.
+Confirmation calls `PUT /applications/distribute`, which requires an active simulation,
+queues the assignments and returns HTTP 202. Flink analyzes employee workloads before
+executing DCR event `A12`. Successfully distributed applications leave the pending list;
+failed DCR calls leave them pending. The pending list is in memory and lost on restart.
 The existing application form remains at `/index.html`.
 
 ## 5. DCR scale-up process
@@ -58,7 +61,7 @@ Crossing the rolling-hour threshold (more than five applications) creates a DCR
 simulation, lists simulations, and stores the newest ID by its `created` timestamp.
 An active process prevents another scale-up. State is shared in memory between
 the embedded Flink job and HTTP endpoints and lasts until the application restarts;
-there is currently no completion/reset flow. Manager requests return HTTP 409 when
+there is currently no completion/reset flow. Distribution requests return HTTP 409 when
 no simulation ID is available and HTTP 502 when DCR rejects or cannot receive an event.
 
 The application-received process continues to use Camunda.

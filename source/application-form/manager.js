@@ -1,19 +1,11 @@
-// Shared fixture keeps the overview and distribution pages consistent.
-const applications = [
-  {id: 'APP-001', name: 'Emma Jensen', position: 'PhD student'},
-  {id: 'APP-002', name: 'Oliver Hansen', position: 'PhD student'},
-  {id: 'APP-003', name: 'Sofia Andersen', position: 'PhD student'},
-  {id: 'APP-004', name: 'Noah Pedersen', position: 'Associate professor'},
-  {id: 'APP-005', name: 'Freja Madsen', position: 'Associate professor'},
-  {id: 'APP-006', name: 'William Olsen', position: 'Assistant professor'}
-];
+let applications = [];
 const employees = ['Anna Nielsen', 'Lars Petersen', 'Maria Larsen'];
 const status = document.querySelector('#status');
 
 function renderRows(target, choosingReviewers) {
   for (const application of applications) {
     const row = document.createElement('tr');
-    for (const value of [application.id, application.name, application.position]) {
+    for (const value of [application.applicationId, application.name, application.position]) {
       const cell = document.createElement('td');
       cell.textContent = value;
       row.append(cell);
@@ -21,9 +13,9 @@ function renderRows(target, choosingReviewers) {
     const cell = document.createElement('td');
     if (choosingReviewers) {
       const select = document.createElement('select');
-      select.name = application.id;
+      select.name = application.applicationId;
       select.required = true;
-      select.setAttribute('aria-label', `Reviewer for ${application.name} (${application.id})`);
+      select.setAttribute('aria-label', `Reviewer for ${application.name} (${application.applicationId})`);
       select.add(new Option('Choose an employee', ''));
       for (const employee of employees) select.add(new Option(employee, employee));
       cell.append(select);
@@ -37,32 +29,31 @@ function renderRows(target, choosingReviewers) {
 
 const queue = document.querySelector('#applications');
 if (queue) {
-  renderRows(queue, false);
-  const summary = document.querySelector('#summary');
-  for (const position of ['All pending', 'PhD student', 'Associate professor', 'Assistant professor']) {
-    const card = document.createElement('article');
-    const label = document.createElement('span');
-    label.textContent = position;
-    const count = document.createElement('strong');
-    count.textContent = position === 'All pending' ? applications.length :
-      applications.filter(application => application.position === position).length;
-    card.append(label, count);
-    summary.append(card);
-  }
-  fetch('/applications?status=pending')
-    .then(response => {
-      if (!response.ok) throw new Error('Request failed');
-      status.textContent = 'Application queue ready.';
-    })
-    .catch(() => {
-      status.dataset.error = 'true';
-      status.textContent = 'Could not reach the backend. Please try again later.';
-    });
+  loadApplications('/applications?status=pending').then(() => {
+    renderRows(queue, false);
+    const summary = document.querySelector('#summary');
+    for (const position of ['All pending', 'PhD student', 'Associate professor', 'Assistant professor', 'Full professor']) {
+      const card = document.createElement('article');
+      const label = document.createElement('span');
+      label.textContent = position;
+      const count = document.createElement('strong');
+      count.textContent = position === 'All pending' ? applications.length :
+        applications.filter(application => application.position === position).length;
+      card.append(label, count);
+      summary.append(card);
+    }
+    status.textContent = applications.length ? 'Application queue ready.' : 'No pending applications.';
+  }).catch(showLoadError);
 }
 
 const assignments = document.querySelector('#assignments');
 if (assignments) {
-  renderRows(assignments, true);
+  document.querySelector('#confirm').disabled = true;
+  loadApplications('/applications/pending').then(() => {
+    renderRows(assignments, true);
+    document.querySelector('#confirm').disabled = applications.length === 0;
+    if (!applications.length) status.textContent = 'No pending applications.';
+  }).catch(showLoadError);
   const form = document.querySelector('#distribution-form');
   const confirm = document.querySelector('#confirm');
   form.addEventListener('submit', async event => {
@@ -78,7 +69,7 @@ if (assignments) {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({assignments: applications.map(application => ({
-          applicationId: application.id, reviewer: selections.get(application.id)
+          applicationId: application.applicationId, reviewer: selections.get(application.applicationId)
         }))})
       });
       if (!response.ok) throw new Error('Request failed');
@@ -91,4 +82,17 @@ if (assignments) {
       confirm.disabled = false;
     }
   });
+}
+
+async function loadApplications(url) {
+  status.textContent = 'Loading applications…';
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Could not load pending applications.');
+  applications = await response.json();
+  status.textContent = '';
+}
+
+function showLoadError(error) {
+  status.dataset.error = 'true';
+  status.textContent = error.message;
 }

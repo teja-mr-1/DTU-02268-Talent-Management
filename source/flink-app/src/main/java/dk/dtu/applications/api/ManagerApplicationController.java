@@ -1,5 +1,8 @@
 package dk.dtu.applications.api;
 
+import java.util.stream.Collectors;
+import java.util.HashSet;
+import dk.dtu.applications.model.Application;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import dk.dtu.applications.config.ActivityConfig;
@@ -48,8 +51,9 @@ final class ManagerApplicationController {
     }
 
     @GetMapping(value = "/applications", params = "status=pending")
-    List<Object> getPendingApplications() {
-        ActiveSimulation simulation = requireActiveSimulation();
+    List<Application> getPendingApplications() {
+        ActiveSimulation simulation = state.getActiveSimulation();
+        if (simulation == null) return inbox.pendingApplications();
         long viewedAt = System.currentTimeMillis();
         String viewedEventId = ActivityConfig.dcrPendingViewedEventId();
         try {
@@ -61,11 +65,24 @@ final class ManagerApplicationController {
         }
         inbox.offer(new IntakeEvent<>(EventType.PENDING_APPLICATIONS_VIEWED,
             new PendingApplicationsViewed(simulation.id(), simulation.startedAt(), viewedAt)));
-        return List.of();
+        return inbox.pendingApplications();
+    }
+
+    @GetMapping("/applications/pending")
+    List<Application> listPendingApplications() {
+        return inbox.pendingApplications();
     }
 
     @PutMapping("/applications/distribute")
     ResponseEntity<Void> distributeApplications(@Valid @RequestBody DistributionRequest request) {
+        var pendingIds = inbox.pendingApplications().stream()
+            .map(application -> application.applicationId).collect(Collectors.toSet());
+        var requestedIds = new HashSet<String>();
+        for (var assignment : request.assignments()) {
+            if (!pendingIds.contains(assignment.applicationId) || !requestedIds.add(assignment.applicationId)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Applications must be pending and assigned only once");
+            }
+        }
         var distribution = new Distribution();
         distribution.simulationId = requireActiveSimulation().id();
         distribution.assignments = request.assignments().toArray(Assignment[]::new);
